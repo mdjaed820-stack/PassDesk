@@ -28,7 +28,6 @@ export function AdminWhiteLabelSettings({
 }: AdminWhiteLabelSettingsProps) {
   const { adminToken, showNotice } = useStore();
 
-  // Site Branding state
   const [storeName, setStoreName] = useState(settingsForm.storeName || '');
   const [tagline, setTagline] = useState(settingsForm.tagline || '');
   const [logoUrl, setLogoUrl] = useState(settingsForm.logoUrl || '');
@@ -38,7 +37,6 @@ export function AdminWhiteLabelSettings({
   const [uploadingTarget, setUploadingTarget] = useState<'logo' | 'favicon' | null>(null);
   const [brandingError, setBrandingError] = useState<string | null>(null);
 
-  // Google Login state
   const [googleEnabled, setGoogleEnabled] = useState(Boolean(settingsForm.googleLoginEnabled));
   const [googleClientId, setGoogleClientId] = useState(settingsForm.googleClientId || '');
   const [googleClientSecret, setGoogleClientSecret] = useState('');
@@ -46,7 +44,6 @@ export function AdminWhiteLabelSettings({
   const [googleBusy, setGoogleBusy] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
 
-  // Domain / Webhook state
   const [domainBusy, setDomainBusy] = useState(false);
   const [domainError, setDomainError] = useState<string | null>(null);
 
@@ -225,24 +222,22 @@ export function AdminWhiteLabelSettings({
 
   return (
     <div className="space-y-6">
-      {/* 1. Site Branding: Name, Tagline, Logo & Favicon */}
+      {/* 1. Site Branding */}
       <section className="pd-card p-5 space-y-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Palette className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-            <div>
-              <h2 className="font-display text-base font-bold text-slate-900">Site Branding</h2>
-              <p className="text-xs text-slate-500">
-                Appears automatically in the header, sidebars, checkout card, footer, and browser tab.
-              </p>
-            </div>
+        <div className="flex items-center gap-2.5">
+          <Palette className="h-4 w-4 text-indigo-400" aria-hidden="true" />
+          <div>
+            <h2 className="font-display text-base font-bold text-white">Site Branding</h2>
+            <p className="text-xs text-zinc-400">
+              Appears automatically in the header, sidebars, checkout card, footer, and browser tab.
+            </p>
           </div>
         </div>
 
         <form onSubmit={handleSaveBranding} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="brand-name" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="brand-name" className="block text-xs font-medium text-zinc-400">
                 Site name
               </label>
               <input
@@ -253,11 +248,11 @@ export function AdminWhiteLabelSettings({
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 placeholder="PassDesk"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[40px] px-3 py-2 text-sm font-medium"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="brand-tagline" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="brand-tagline" className="block text-xs font-medium text-zinc-400">
                 Tagline
               </label>
               <input
@@ -267,28 +262,29 @@ export function AdminWhiteLabelSettings({
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
                 placeholder="Digital Subscriptions Store"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[40px] px-3 py-2 text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Logo Uploader */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div className="rounded-xl border border-white/10 bg-[#0f111a] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-800">Site Logo</span>
-                <span className="text-[11px] text-slate-500">PNG, JPG, SVG, WebP · max 512 KB</span>
+                <span className="text-xs font-semibold text-zinc-200">Site Logo</span>
+                <span className="text-[11px] text-zinc-500">PNG, JPG, SVG, WebP · max 512 KB</span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="h-14 w-28 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden px-2 shrink-0">
+                <div className="h-14 w-28 rounded-xl border border-dashed border-white/15 bg-white/[0.03] flex items-center justify-center overflow-hidden px-2 shrink-0">
                   {logoUrl ? (
                     <img
                       src={logoUrl}
                       alt="Site logo preview"
+                      referrerPolicy="no-referrer"
                       className="max-h-10 max-w-full object-contain"
                     />
                   ) : (
-                    <ImageIcon className="h-5 w-5 text-slate-300" aria-hidden="true" />
+                    <ImageIcon className="h-5 w-5 text-zinc-600" aria-hidden="true" />
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -307,7 +303,7 @@ export function AdminWhiteLabelSettings({
                     type="button"
                     disabled={uploadingTarget === 'logo'}
                     onClick={() => logoInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-800 cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/12 hover:bg-white/[0.12] text-xs font-semibold text-zinc-100 cursor-pointer transition-colors"
                   >
                     <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                     {uploadingTarget === 'logo' ? 'Uploading...' : logoUrl ? 'Replace' : 'Upload Logo'}
@@ -317,7 +313,7 @@ export function AdminWhiteLabelSettings({
                       type="button"
                       disabled={uploadingTarget === 'logo'}
                       onClick={() => void handleRemoveAsset('logo')}
-                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Remove
@@ -328,21 +324,22 @@ export function AdminWhiteLabelSettings({
             </div>
 
             {/* Favicon Uploader */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div className="rounded-xl border border-white/10 bg-[#0f111a] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-800">Favicon</span>
-                <span className="text-[11px] text-slate-500">PNG, ICO, SVG · max 128 KB</span>
+                <span className="text-xs font-semibold text-zinc-200">Favicon</span>
+                <span className="text-[11px] text-zinc-500">PNG, ICO, SVG · max 128 KB</span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="h-14 w-14 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                <div className="h-14 w-14 rounded-xl border border-dashed border-white/15 bg-white/[0.03] flex items-center justify-center overflow-hidden shrink-0">
                   {faviconUrl ? (
                     <img
                       src={faviconUrl}
                       alt="Favicon preview"
+                      referrerPolicy="no-referrer"
                       className="h-8 w-8 object-contain"
                     />
                   ) : (
-                    <Globe className="h-5 w-5 text-slate-300" aria-hidden="true" />
+                    <Globe className="h-5 w-5 text-zinc-600" aria-hidden="true" />
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -361,7 +358,7 @@ export function AdminWhiteLabelSettings({
                     type="button"
                     disabled={uploadingTarget === 'favicon'}
                     onClick={() => faviconInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-800 cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/12 hover:bg-white/[0.12] text-xs font-semibold text-zinc-100 cursor-pointer transition-colors"
                   >
                     <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                     {uploadingTarget === 'favicon'
@@ -375,7 +372,7 @@ export function AdminWhiteLabelSettings({
                       type="button"
                       disabled={uploadingTarget === 'favicon'}
                       onClick={() => void handleRemoveAsset('favicon')}
-                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Remove
@@ -387,7 +384,7 @@ export function AdminWhiteLabelSettings({
           </div>
 
           {brandingError ? (
-            <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            <p className="text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
               {brandingError}
             </p>
           ) : null}
@@ -395,32 +392,32 @@ export function AdminWhiteLabelSettings({
           <button
             type="submit"
             disabled={brandingBusy}
-            className="min-h-[40px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+            className="min-h-[40px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
           >
             {brandingBusy ? 'Saving...' : 'Save branding'}
           </button>
         </form>
       </section>
 
-      {/* 2. Google Login (OAuth 2.0) */}
+      {/* 2. Google Login */}
       <section className="pd-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+          <div className="flex items-center gap-2.5">
+            <KeyRound className="h-4 w-4 text-indigo-400" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-base font-bold text-slate-900">Google Login</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="font-display text-base font-bold text-white">Google Login</h2>
+              <p className="text-xs text-zinc-400">
                 Let buyers sign in with one tap using their Google account. Credentials are encrypted at rest.
               </p>
             </div>
           </div>
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap self-start sm:self-center ${
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap self-start sm:self-center ring-1 ${
               settingsForm.googleConfigured && googleEnabled
-                ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
                 : settingsForm.googleConfigured
-                ? 'bg-slate-100 text-slate-600'
-                : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
+                ? 'bg-white/[0.06] text-zinc-300 ring-white/10'
+                : 'bg-amber-500/15 text-amber-300 ring-amber-500/30'
             }`}
           >
             {settingsForm.googleConfigured && googleEnabled
@@ -439,7 +436,7 @@ export function AdminWhiteLabelSettings({
               aria-checked={googleEnabled}
               onClick={() => setGoogleEnabled((prev) => !prev)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                googleEnabled ? 'bg-indigo-600' : 'bg-slate-300'
+                googleEnabled ? 'bg-indigo-600' : 'bg-white/15'
               }`}
             >
               <span
@@ -448,25 +445,24 @@ export function AdminWhiteLabelSettings({
                 }`}
               />
             </button>
-            <span className="text-xs font-semibold text-slate-800">
+            <span className="text-xs font-semibold text-zinc-200">
               {googleEnabled ? 'Enabled on Login & Sign-Up page' : 'Hidden from buyers'}
             </span>
           </label>
 
-          {/* Copyable Authorized Redirect URI */}
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-            <span className="block text-[11px] font-semibold text-slate-600">
+          <div className="rounded-xl bg-[#0f111a] border border-white/10 p-3 space-y-1.5">
+            <span className="block text-[11px] font-semibold text-zinc-400">
               Authorized Redirect URI (add in Google Cloud Console)
             </span>
             <div className="flex items-center justify-between gap-2">
-              <code className="font-mono text-xs text-slate-900 break-all">{oauthRedirectUri}</code>
+              <code className="font-mono text-xs text-zinc-100 break-all">{oauthRedirectUri}</code>
               <CopyButton text={oauthRedirectUri} label="Redirect URI" compact />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="google-client-id" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="google-client-id" className="block text-xs font-medium text-zinc-400">
                 Google Client ID
               </label>
               <input
@@ -476,7 +472,7 @@ export function AdminWhiteLabelSettings({
                 onChange={(e) => setGoogleClientId(e.target.value)}
                 placeholder="xxxxxxxx.apps.googleusercontent.com"
                 autoComplete="off"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[40px] px-3 py-2 font-mono text-xs"
               />
             </div>
 
@@ -484,12 +480,12 @@ export function AdminWhiteLabelSettings({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="google-client-secret"
-                  className="block text-xs font-medium text-slate-600"
+                  className="block text-xs font-medium text-zinc-400"
                 >
                   Google Client Secret
                 </label>
                 {settingsForm.googleSecretConfigured && !clearSecret ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
                     <Lock className="h-3 w-3" aria-hidden="true" />
                     Encrypted secret saved
                   </span>
@@ -509,18 +505,18 @@ export function AdminWhiteLabelSettings({
                     : 'GOCSPX-...'
                 }
                 autoComplete="new-password"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[40px] px-3 py-2 font-mono text-xs"
               />
               {settingsForm.googleSecretConfigured && !clearSecret ? (
                 <button
                   type="button"
                   onClick={() => setClearSecret(true)}
-                  className="text-[11px] font-medium text-rose-700 hover:underline cursor-pointer"
+                  className="text-[11px] font-medium text-rose-400 hover:underline cursor-pointer"
                 >
                   Remove saved secret
                 </button>
               ) : clearSecret ? (
-                <p className="text-[11px] text-amber-700">
+                <p className="text-[11px] text-amber-300">
                   Saved secret will be cleared when you save.
                 </p>
               ) : null}
@@ -528,7 +524,7 @@ export function AdminWhiteLabelSettings({
           </div>
 
           {googleError ? (
-            <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            <p className="text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
               {googleError}
             </p>
           ) : null}
@@ -536,7 +532,7 @@ export function AdminWhiteLabelSettings({
           <button
             type="submit"
             disabled={googleBusy}
-            className="min-h-[40px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+            className="min-h-[40px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
           >
             {googleBusy ? 'Saving...' : 'Save Google Login settings'}
           </button>
@@ -546,18 +542,18 @@ export function AdminWhiteLabelSettings({
       {/* 3. Auto-Detected Domain, Webhooks & Copyable API Snippets */}
       <section className="pd-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+          <div className="flex items-center gap-2.5">
+            <Globe className="h-4 w-4 text-indigo-400" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-base font-bold text-slate-900">
+              <h2 className="font-display text-base font-bold text-white">
                 Live Domain, Webhooks &amp; API Docs
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-400">
                 Automatically detects your active domain. Override only if you use a custom canonical URL.
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap self-start sm:self-center">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap self-start sm:self-center">
             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
             Auto-detected
           </span>
@@ -565,7 +561,7 @@ export function AdminWhiteLabelSettings({
 
         <form onSubmit={handleSaveDomain} className="flex flex-col sm:flex-row gap-2.5 items-end">
           <div className="flex-1 w-full space-y-1">
-            <label htmlFor="site-url-override" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="site-url-override" className="block text-xs font-medium text-zinc-400">
               Custom site URL override (optional)
             </label>
             <input
@@ -574,35 +570,35 @@ export function AdminWhiteLabelSettings({
               value={siteUrl}
               onChange={(e) => setSiteUrl(e.target.value)}
               placeholder={settingsForm.detectedOrigin || detectedBrowserOrigin}
-              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="pd-input min-h-[40px] px-3 py-2 font-mono text-xs"
             />
           </div>
           <button
             type="submit"
             disabled={domainBusy}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/12 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
           >
             {domainBusy ? 'Saving...' : 'Save URL'}
           </button>
         </form>
-        {domainError ? <p className="text-xs font-medium text-rose-700">{domainError}</p> : null}
+        {domainError ? <p className="text-xs font-medium text-rose-300">{domainError}</p> : null}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-            <span className="block text-[11px] font-semibold text-slate-600">
+          <div className="rounded-xl bg-[#0f111a] border border-white/10 p-3 space-y-1.5">
+            <span className="block text-[11px] font-semibold text-zinc-400">
               Payment Webhook / Callback URL
             </span>
             <div className="flex items-center justify-between gap-2">
-              <code className="font-mono text-[11px] text-slate-900 break-all">{webhookUrl}</code>
+              <code className="font-mono text-[11px] text-zinc-100 break-all">{webhookUrl}</code>
               <CopyButton text={webhookUrl} label="Webhook URL" compact />
             </div>
           </div>
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-            <span className="block text-[11px] font-semibold text-slate-600">
+          <div className="rounded-xl bg-[#0f111a] border border-white/10 p-3 space-y-1.5">
+            <span className="block text-[11px] font-semibold text-zinc-400">
               Google OAuth Callback URL
             </span>
             <div className="flex items-center justify-between gap-2">
-              <code className="font-mono text-[11px] text-slate-900 break-all">
+              <code className="font-mono text-[11px] text-zinc-100 break-all">
                 {oauthRedirectUri}
               </code>
               <CopyButton text={oauthRedirectUri} label="OAuth callback" compact />
@@ -611,28 +607,18 @@ export function AdminWhiteLabelSettings({
         </div>
 
         <div className="space-y-2.5 pt-1">
-          <h3 className="text-xs font-semibold text-slate-700">Copyable cURL Examples</h3>
-          <div className="rounded-xl bg-slate-900 text-slate-100 p-3 flex items-center justify-between gap-3">
+          <h3 className="text-xs font-semibold text-zinc-300">Copyable cURL Examples</h3>
+          <div className="rounded-xl bg-[#05060a] border border-white/10 text-zinc-200 p-3 flex items-center justify-between gap-3">
             <code className="font-mono text-[11px] overflow-x-auto whitespace-nowrap">
               {catalogCurl}
             </code>
-            <CopyButton
-              text={catalogCurl}
-              label="Catalog cURL"
-              compact
-              className="border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
-            />
+            <CopyButton text={catalogCurl} label="Catalog cURL" compact />
           </div>
-          <div className="rounded-xl bg-slate-900 text-slate-100 p-3 flex items-center justify-between gap-3">
+          <div className="rounded-xl bg-[#05060a] border border-white/10 text-zinc-200 p-3 flex items-center justify-between gap-3">
             <code className="font-mono text-[11px] overflow-x-auto whitespace-nowrap">
               {lookupCurl}
             </code>
-            <CopyButton
-              text={lookupCurl}
-              label="Order lookup cURL"
-              compact
-              className="border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
-            />
+            <CopyButton text={lookupCurl} label="Order lookup cURL" compact />
           </div>
         </div>
       </section>

@@ -50,22 +50,22 @@ export function TermsPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-4">
         <div className="space-y-1">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
             {locale === 'bn' ? 'শর্তাবলী ও ওয়ারেন্টি নীতিমালা' : 'Terms & Warranty Policy'}
           </h1>
-          <p className="text-sm text-slate-600 font-bn">
+          <p className="text-sm text-zinc-400 font-bn">
             {settings.storeName} — সেবা শর্তাবলী, ডেলিভারি ও ওয়ারেন্টি নীতিমালা
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 bg-white/[0.04] border border-white/10 rounded-xl self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setLang('both')}
             className={`min-h-[36px] px-3 text-xs font-semibold rounded-lg cursor-pointer transition-all ${
-              lang === 'both' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+              lang === 'both' ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
             }`}
           >
             Both
@@ -74,7 +74,7 @@ export function TermsPage() {
             type="button"
             onClick={() => setLang('en')}
             className={`min-h-[36px] px-3 text-xs font-semibold rounded-lg cursor-pointer transition-all ${
-              lang === 'en' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+              lang === 'en' ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
             }`}
           >
             English
@@ -83,7 +83,7 @@ export function TermsPage() {
             type="button"
             onClick={() => setLang('bn')}
             className={`min-h-[36px] px-3 text-xs font-semibold rounded-lg font-bn cursor-pointer transition-all ${
-              lang === 'bn' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+              lang === 'bn' ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
             }`}
           >
             বাংলা
@@ -98,14 +98,14 @@ export function TermsPage() {
       >
         {lang !== 'bn' ? (
           <ScrollReveal as="section" className="pd-card p-5 sm:p-6 space-y-5">
-            <h2 className="font-display text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+            <h2 className="font-display text-base font-bold text-white border-b border-white/[0.08] pb-2">
               English Terms
             </h2>
             <div className="space-y-4">
               {TERMS_EN.map((item) => (
                 <div key={item.title} className="space-y-1">
-                  <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-600">{item.body}</p>
+                  <h3 className="text-sm font-semibold text-zinc-100">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-zinc-400">{item.body}</p>
                 </div>
               ))}
             </div>
@@ -114,14 +114,14 @@ export function TermsPage() {
 
         {lang !== 'en' ? (
           <ScrollReveal as="section" delayMs={60} className="pd-card p-5 sm:p-6 space-y-5 font-bn">
-            <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+            <h2 className="text-base font-bold text-white border-b border-white/[0.08] pb-2">
               বাংলা নীতিমালা
             </h2>
             <div className="space-y-4">
               {TERMS_BN.map((item) => (
                 <div key={item.title} className="space-y-1">
-                  <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-600">{item.body}</p>
+                  <h3 className="text-sm font-semibold text-zinc-100">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-zinc-400">{item.body}</p>
                 </div>
               ))}
             </div>
@@ -129,9 +129,9 @@ export function TermsPage() {
         ) : null}
       </div>
 
-      <ScrollReveal className="pd-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
+      <ScrollReveal className="pd-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
         <div>
-          <span className="font-semibold text-slate-900">Support: </span>
+          <span className="font-semibold text-zinc-100">Support: </span>
           <span>{settings.supportEmail}</span>
           <span aria-hidden="true"> · </span>
           <span className="tabular-nums">{settings.supportWhatsapp}</span>
@@ -139,7 +139,7 @@ export function TermsPage() {
         <button
           type="button"
           onClick={() => navigate({ page: 'orders' })}
-          className="font-semibold text-indigo-700 hover:underline cursor-pointer self-start sm:self-auto"
+          className="font-semibold text-indigo-400 hover:text-indigo-300 hover:underline cursor-pointer self-start sm:self-auto"
         >
           {locale === 'bn'
             ? 'ওয়ারেন্টি সাপোর্টের জন্য My Orders খুলুন'

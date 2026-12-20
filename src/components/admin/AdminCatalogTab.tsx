@@ -87,16 +87,13 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
 
   return (
     <div className="space-y-6">
-      <form
-        onSubmit={handleCreateProduct}
-        className="pd-card p-5 space-y-4"
-      >
-        <h2 className="font-display text-base font-bold text-slate-900">
+      <form onSubmit={handleCreateProduct} className="pd-card p-5 space-y-4">
+        <h2 className="font-display text-base font-bold text-white">
           Create new subscription product
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="space-y-1">
-            <label htmlFor="cat-name" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="cat-name" className="block text-xs font-medium text-zinc-400">
               Product name
             </label>
             <input
@@ -106,11 +103,11 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Claude Pro — Shared Seat"
-              className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 text-sm"
+              className="pd-input min-h-[40px] px-3 py-2 text-sm"
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <label htmlFor="cat-tag" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="cat-tag" className="block text-xs font-medium text-zinc-400">
               Short description
             </label>
             <input
@@ -120,18 +117,18 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
               placeholder="Fast verified access with full replacement warranty"
-              className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 text-sm"
+              className="pd-input min-h-[40px] px-3 py-2 text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="cat-group" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="cat-group" className="block text-xs font-medium text-zinc-400">
               Category
             </label>
             <select
               id="cat-group"
               value={category}
               onChange={(e) => setCategory(e.target.value as ProductCategory)}
-              className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+              className="pd-input min-h-[40px] px-3 py-2 text-sm"
             >
               <option value="ai">AI Plans</option>
               <option value="ott">OTT &amp; Streaming</option>
@@ -140,14 +137,14 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
             </select>
           </div>
           <div className="space-y-1">
-            <label htmlFor="cat-del" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="cat-del" className="block text-xs font-medium text-zinc-400">
               Delivery type
             </label>
             <select
               id="cat-del"
               value={deliveryType}
               onChange={(e) => setDeliveryType(e.target.value as DeliveryType)}
-              className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+              className="pd-input min-h-[40px] px-3 py-2 text-sm"
             >
               <option value="instant_stock">Instant Delivery (Stock Vault)</option>
               <option value="invite_slot">Gmail Invite (Buyer email)</option>
@@ -155,7 +152,7 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div className="space-y-1">
-              <label htmlFor="cat-price" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="cat-price" className="block text-xs font-medium text-zinc-400">
                 Price ৳
               </label>
               <input
@@ -165,11 +162,11 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
                 required
                 value={priceBdt}
                 onChange={(e) => setPriceBdt(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 font-mono text-xs tabular-nums"
+                className="pd-input min-h-[40px] px-2.5 py-2 font-mono text-xs tabular-nums"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="cat-dur" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="cat-dur" className="block text-xs font-medium text-zinc-400">
                 Months
               </label>
               <input
@@ -179,11 +176,11 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
                 required
                 value={durationMonths}
                 onChange={(e) => setDurationMonths(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 font-mono text-xs tabular-nums"
+                className="pd-input min-h-[40px] px-2.5 py-2 font-mono text-xs tabular-nums"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="cat-war" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="cat-war" className="block text-xs font-medium text-zinc-400">
                 Warranty d
               </label>
               <input
@@ -193,16 +190,16 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
                 required
                 value={warrantyDays}
                 onChange={(e) => setWarrantyDays(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 py-2 rounded-lg border border-slate-300 font-mono text-xs tabular-nums"
+                className="pd-input min-h-[40px] px-2.5 py-2 font-mono text-xs tabular-nums"
               />
             </div>
           </div>
         </div>
-        {error ? <p className="text-xs text-rose-700 font-medium">{error}</p> : null}
+        {error ? <p className="text-xs text-rose-400 font-medium">{error}</p> : null}
         <button
           type="submit"
           disabled={busy}
-          className="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+          className="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-white/[0.08] disabled:text-zinc-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
         >
           {busy ? 'Creating...' : 'Publish product'}
         </button>
@@ -213,106 +210,117 @@ export function AdminCatalogTab({ products, onChanged }: AdminCatalogTabProps) {
         {products.map((product, idx) => (
           <ScrollReveal key={product.id} delayMs={(idx % 6) * 35}>
             <div className="pd-card pd-card-hover p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <p className="text-xs text-slate-500">
-                  {categoryLabel(product.category)} · {deliveryLabel(product.deliveryType)} ·{' '}
-                  {product.warrantyLabel}
-                </p>
-                <h3 className="font-display text-sm font-bold text-slate-900">{product.name}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleToggleActive(product)}
-                className={`min-h-[34px] px-3 rounded-md border text-xs font-semibold cursor-pointer self-start sm:self-auto ${
-                  product.active
-                    ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                    : 'border-indigo-300 bg-indigo-50 text-indigo-700'
-                }`}
-              >
-                {product.active ? 'Hide' : 'Publish'}
-              </button>
-            </div>
-
-            <div className="divide-y divide-slate-100 border-t border-slate-100">
-              {product.plans.map((plan) => {
-                const isEditing = editingPlanId === plan.id;
-                return (
-                  <div
-                    key={plan.id}
-                    className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                  >
-                    <div className="flex flex-wrap items-center gap-x-2 text-slate-700">
-                      <span className="font-semibold text-slate-900">{plan.label}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{plan.durationLabel}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{plan.warrantyDays}d warranty</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{plan.effectiveStock} available</span>
-                    </div>
-
-                    {isEditing ? (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          type="number"
-                          aria-label="Edit price BDT"
-                          value={editPrice}
-                          onChange={(e) => setEditPrice(e.target.value)}
-                          className="w-20 min-h-[32px] px-2 rounded border border-slate-300 font-mono text-xs"
-                        />
-                        <input
-                          type="number"
-                          aria-label="Edit duration months"
-                          value={editDuration}
-                          onChange={(e) => setEditDuration(e.target.value)}
-                          className="w-14 min-h-[32px] px-2 rounded border border-slate-300 font-mono text-xs"
-                        />
-                        <input
-                          type="number"
-                          aria-label="Edit warranty days"
-                          value={editWarranty}
-                          onChange={(e) => setEditWarranty(e.target.value)}
-                          className="w-16 min-h-[32px] px-2 rounded border border-slate-300 font-mono text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => void handleSavePlan(plan.id)}
-                          className="min-h-[32px] px-2.5 rounded bg-indigo-600 text-white font-semibold cursor-pointer"
-                        >
-                          Save
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingPlanId(null)}
-                          className="min-h-[32px] px-2 rounded border border-slate-300 bg-white text-slate-600 cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-3 tabular-nums">
-                        <span className="font-mono font-bold text-slate-900">
-                          {formatBdt(plan.priceBdt)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingPlanId(plan.id);
-                            setEditPrice(String(plan.priceBdt));
-                            setEditDuration(String(plan.durationMonths));
-                            setEditWarranty(String(plan.warrantyDays));
-                          }}
-                          className="font-semibold text-indigo-700 hover:underline cursor-pointer"
-                        >
-                          Edit pricing
-                        </button>
-                      </div>
-                    )}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs text-zinc-400">
+                    {categoryLabel(product.category)} · {deliveryLabel(product.deliveryType)} ·{' '}
+                    {product.warrantyLabel}
+                  </p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <h3 className="font-display text-sm font-bold text-white">{product.name}</h3>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        product.active
+                          ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
+                          : 'bg-white/[0.08] text-zinc-400 ring-1 ring-white/10'
+                      }`}
+                    >
+                      {product.active ? 'Live' : 'Hidden'}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleToggleActive(product)}
+                  className={`min-h-[34px] px-3 rounded-lg border text-xs font-semibold cursor-pointer self-start sm:self-auto transition-colors ${
+                    product.active
+                      ? 'border-white/15 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.09]'
+                      : 'border-indigo-500/40 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25'
+                  }`}
+                >
+                  {product.active ? 'Hide' : 'Publish'}
+                </button>
+              </div>
+
+              <div className="divide-y divide-white/[0.06] border-t border-white/10">
+                {product.plans.map((plan) => {
+                  const isEditing = editingPlanId === plan.id;
+                  return (
+                    <div
+                      key={plan.id}
+                      className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center gap-x-2 text-zinc-400">
+                        <span className="font-semibold text-zinc-100">{plan.label}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{plan.durationLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{plan.warrantyDays}d warranty</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{plan.effectiveStock} available</span>
+                      </div>
+
+                      {isEditing ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="number"
+                            aria-label="Edit price BDT"
+                            value={editPrice}
+                            onChange={(e) => setEditPrice(e.target.value)}
+                            className="pd-input !w-20 min-h-[32px] px-2 font-mono text-xs"
+                          />
+                          <input
+                            type="number"
+                            aria-label="Edit duration months"
+                            value={editDuration}
+                            onChange={(e) => setEditDuration(e.target.value)}
+                            className="pd-input !w-14 min-h-[32px] px-2 font-mono text-xs"
+                          />
+                          <input
+                            type="number"
+                            aria-label="Edit warranty days"
+                            value={editWarranty}
+                            onChange={(e) => setEditWarranty(e.target.value)}
+                            className="pd-input !w-16 min-h-[32px] px-2 font-mono text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleSavePlan(plan.id)}
+                            className="min-h-[32px] px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer transition-colors"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPlanId(null)}
+                            className="min-h-[32px] px-2 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-zinc-300 cursor-pointer transition-colors"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-3 tabular-nums">
+                          <span className="font-mono font-bold text-white">
+                            {formatBdt(plan.priceBdt)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingPlanId(plan.id);
+                              setEditPrice(String(plan.priceBdt));
+                              setEditDuration(String(plan.durationMonths));
+                              setEditWarranty(String(plan.warrantyDays));
+                            }}
+                            className="font-semibold text-indigo-400 hover:text-indigo-300 hover:underline cursor-pointer"
+                          >
+                            Edit pricing
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </ScrollReveal>
         ))}

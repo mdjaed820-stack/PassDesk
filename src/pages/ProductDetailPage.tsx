@@ -31,7 +31,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   if (catalogLoading) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8">
-        <div className="h-80 rounded-2xl bg-slate-200 animate-pulse" />
+        <div className="h-80 rounded-2xl pd-skeleton border border-white/10" />
       </div>
     );
   }
@@ -39,12 +39,12 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   if (!product) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 text-center space-y-4">
-        <h1 className="font-display text-2xl font-bold text-slate-900">Plan not found</h1>
-        <p className="text-sm text-slate-600">This subscription may have moved or been archived.</p>
+        <h1 className="font-display text-2xl font-bold text-white">Plan not found</h1>
+        <p className="text-sm text-zinc-400">This subscription may have moved or been archived.</p>
         <button
           type="button"
           onClick={() => navigate({ page: 'home' })}
-          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer active:scale-[0.98]"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold cursor-pointer active:scale-[0.98]"
         >
           Back to catalog
         </button>
@@ -65,7 +65,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => navigate({ page: 'home' })}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 hover:text-white cursor-pointer transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.categories.all}
@@ -77,17 +77,17 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           onClick={() => toggleWishlist(product.id)}
           className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
             isSaved
-              ? 'border-rose-200 bg-rose-50 text-rose-700'
-              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+              : 'border-white/12 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]'
           }`}
         >
-          <Heart className={`h-3.5 w-3.5 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+          <Heart className={`h-3.5 w-3.5 ${isSaved ? 'fill-rose-400 text-rose-400' : ''}`} aria-hidden="true" />
           <span>{isSaved ? (locale === 'bn' ? 'সেভ করা' : 'Saved') : (locale === 'bn' ? 'সেভ করুন' : 'Save')}</span>
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left column: Vibrant brand header + bilingual instructions */}
+        {/* Left column */}
         <ScrollReveal className="lg:col-span-6 space-y-5">
           <div className="pd-card overflow-hidden">
             <ProductBrandBanner product={product} size="hero" />
@@ -95,15 +95,15 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 
           <div className="pd-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-4">
-              <h2 className="font-display text-sm font-bold text-slate-900">
+              <h2 className="font-display text-sm font-bold text-white">
                 {locale === 'bn' ? 'অ্যাক্টিভেশন নির্দেশিকা' : 'Activation instructions'}
               </h2>
-              <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
+              <div className="flex items-center gap-1 p-0.5 bg-white/[0.05] border border-white/10 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setLang('en')}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer ${
-                    lang === 'en' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                    lang === 'en' ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   EN
@@ -111,42 +111,42 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => setLang('bn')}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-md font-bn cursor-pointer ${
-                    lang === 'bn' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-md font-bn cursor-pointer transition-colors ${
+                    lang === 'bn' ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   বাংলা
                 </button>
               </div>
             </div>
-            <p className={`text-sm leading-relaxed text-slate-600 ${lang === 'bn' ? 'font-bn' : ''}`}>
+            <p className={`text-sm leading-relaxed text-zinc-400 ${lang === 'bn' ? 'font-bn' : ''}`}>
               {lang === 'bn' ? product.instructionsBn : product.instructionsEn}
             </p>
           </div>
         </ScrollReveal>
 
-        {/* Right column: Contiguous purchase module */}
+        {/* Right column */}
         <ScrollReveal delayMs={60} className="lg:col-span-6 pd-card p-5 sm:p-6 space-y-5">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-semibold">
+              <span className="inline-flex items-center rounded-full bg-white/[0.06] text-zinc-300 ring-1 ring-white/10 px-2.5 py-0.5 text-xs font-semibold">
                 {categoryLabel(product.category)}
               </span>
-              <span className="inline-flex items-center rounded-full bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/80 px-2.5 py-0.5 text-xs font-semibold">
+              <span className="inline-flex items-center rounded-full bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30 px-2.5 py-0.5 text-xs font-semibold">
                 {deliveryLabel(selectedPlan?.deliveryType || product.deliveryType)}
               </span>
-              <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 px-2.5 py-0.5 text-xs font-semibold">
+              <span className="inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold">
                 {product.warrantyLabel}
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {product.name}
             </h1>
-            <p className="text-sm leading-relaxed text-slate-600">{product.description}</p>
+            <p className="text-sm leading-relaxed text-zinc-400">{product.description}</p>
           </div>
 
           <div className="space-y-2.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-zinc-300">
               {locale === 'bn' ? 'মেয়াদ নির্বাচন করুন' : 'Select duration'}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -159,20 +159,20 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                     onClick={() => setSelectedPlanId(plan.id)}
                     className={`min-h-[62px] p-3 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer ${
                       selected
-                        ? 'border-indigo-600 bg-indigo-50/75 ring-1 ring-indigo-600/20 shadow-2xs'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
+                        ? 'border-indigo-500 bg-indigo-500/15 ring-1 ring-indigo-500/40'
+                        : 'border-white/10 bg-[#0f111a] hover:border-white/20'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900">{plan.durationLabel}</span>
-                      <span className="font-mono text-sm font-bold text-indigo-700 tabular-nums">
+                      <span className="text-sm font-semibold text-white">{plan.durationLabel}</span>
+                      <span className="font-mono text-sm font-bold text-indigo-300 tabular-nums">
                         {formatBdt(plan.priceBdt)}
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-slate-500 tabular-nums">
+                    <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400 tabular-nums">
                       <span className="truncate">{plan.label}</span>
                       <span aria-hidden="true">·</span>
-                      <span className={`shrink-0 ${plan.effectiveStock <= 0 ? 'text-amber-700 font-semibold' : ''}`}>
+                      <span className={`shrink-0 ${plan.effectiveStock <= 0 ? 'text-amber-300 font-semibold' : ''}`}>
                         {plan.effectiveStock > 0 ? `${plan.effectiveStock} left` : 'Restocking'}
                       </span>
                     </div>
@@ -183,29 +183,29 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           </div>
 
           {selectedPlan ? (
-            <div className="pt-4 border-t border-slate-100 space-y-4">
+            <div className="pt-4 border-t border-white/[0.08] space-y-4">
               <div className="flex items-baseline justify-between gap-4">
                 <div className="space-y-0.5">
                   <div className="flex items-baseline gap-2 tabular-nums">
-                    <span className="font-mono text-3xl font-bold text-slate-900">
+                    <span className="font-mono text-3xl font-bold text-white">
                       {formatBdt(selectedPlan.priceBdt)}
                     </span>
                     {selectedPlan.comparePriceBdt ? (
-                      <span className="font-mono text-sm text-slate-400 line-through">
+                      <span className="font-mono text-sm text-zinc-500 line-through">
                         {formatBdt(selectedPlan.comparePriceBdt)}
                       </span>
                     ) : null}
                   </div>
                   {savings > 0 ? (
-                    <p className="text-xs font-medium text-emerald-700 tabular-nums">
+                    <p className="text-xs font-medium text-emerald-400 tabular-nums">
                       {locale === 'bn'
                         ? `এই প্ল্যানে ${formatBdt(savings)} সাশ্রয়`
                         : `Save ${formatBdt(savings)} on this plan`}
                     </p>
                   ) : null}
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
-                  <ShieldCheck className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-300">
+                  <ShieldCheck className="h-4 w-4 text-indigo-400" aria-hidden="true" />
                   {selectedPlan.warrantyDays}d {locale === 'bn' ? 'ওয়ারেন্টি' : 'warranty'}
                 </span>
               </div>
@@ -214,7 +214,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => navigate({ page: 'pay', planId: selectedPlan.id })}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition-all cursor-pointer"
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
                 >
                   {t.product.buyNow} — {formatBdt(selectedPlan.priceBdt)}
                 </button>
@@ -224,8 +224,8 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                   onClick={() => setRestockOpen(true)}
                   className={`w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                     alertSet
-                      ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                      : 'bg-amber-50 hover:bg-amber-100 text-amber-900 ring-1 ring-amber-300'
+                      ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
+                      : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 ring-1 ring-amber-500/30'
                   }`}
                 >
                   {alertSet ? (
@@ -242,7 +242,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 </button>
               )}
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-400">
                 {selectedPlan.deliveryType === 'invite_slot'
                   ? locale === 'bn'
                     ? 'পরবর্তী ধাপে আপনার ব্যক্তিগত জিমেইল দিন ফ্যামিলি ইনভাইট পাওয়ার জন্য।'

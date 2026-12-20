@@ -77,16 +77,13 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
   return (
     <div className="space-y-6">
       {/* Bulk Add Form */}
-      <form
-        onSubmit={handleBulkAdd}
-        className="pd-card p-5 space-y-4"
-      >
+      <form onSubmit={handleBulkAdd} className="pd-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 className="font-display text-base font-bold text-slate-900">
+          <h2 className="font-display text-base font-bold text-white">
             Bulk-add Stock Vault / Invite Slots
           </h2>
           {selectedPlan ? (
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-zinc-400">
               {deliveryLabel(selectedPlan.deliveryType)} · {selectedPlan.effectiveStock} available
             </span>
           ) : null}
@@ -94,7 +91,7 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-6 space-y-1">
-            <label htmlFor="vault-plan" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="vault-plan" className="block text-xs font-medium text-zinc-400">
               Product variation
             </label>
             <select
@@ -104,7 +101,7 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
                 setPlanId(e.target.value);
                 setError(null);
               }}
-              className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+              className="pd-input min-h-[42px] px-3 py-2 text-sm"
             >
               {planSummary.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -116,7 +113,7 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
 
           {selectedPlan?.deliveryType === 'invite_slot' ? (
             <div className="md:col-span-4 space-y-1">
-              <label htmlFor="quota-add" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="quota-add" className="block text-xs font-medium text-zinc-400">
                 Invite slots to add
               </label>
               <input
@@ -126,19 +123,19 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
                 required
                 value={quotaAdd}
                 onChange={(e) => setQuotaAdd(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-300 font-mono text-sm tabular-nums"
+                className="pd-input min-h-[42px] px-3 py-2 font-mono text-sm tabular-nums"
               />
             </div>
           ) : (
             <div className="md:col-span-4 space-y-1">
-              <label htmlFor="vault-type" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="vault-type" className="block text-xs font-medium text-zinc-400">
                 Entry type
               </label>
               <select
                 id="vault-type"
                 value={itemType}
                 onChange={(e) => setItemType(e.target.value as 'credential' | 'license_key')}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                className="pd-input min-h-[42px] px-3 py-2 text-sm"
               >
                 <option value="credential">Account (email:password | note)</option>
                 <option value="license_key">License key (one key per line)</option>
@@ -150,7 +147,7 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
             <button
               type="submit"
               disabled={busy || !selectedPlan}
-              className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap transition-all"
+              className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-white/[0.08] disabled:text-zinc-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap transition-all"
             >
               {busy ? 'Saving...' : 'Add to vault'}
             </button>
@@ -159,7 +156,7 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
 
         {selectedPlan?.deliveryType !== 'invite_slot' ? (
           <div className="space-y-1">
-            <label htmlFor="vault-lines" className="block text-xs font-medium text-slate-600">
+            <label htmlFor="vault-lines" className="block text-xs font-medium text-zinc-400">
               Paste one item per line
             </label>
             <textarea
@@ -173,22 +170,22 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
                   ? 'W11PR-XXXXX-YYYYY-ZZZZZ-00001\nW11PR-XXXXX-YYYYY-ZZZZZ-00002'
                   : 'slot01@example.com:Pass#1234 | Profile 1\nslot02@example.com:Pass#5678 | Profile 2'
               }
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="pd-input px-3 py-2 font-mono text-xs"
             />
           </div>
         ) : null}
 
-        {error ? <p className="text-xs font-medium text-rose-700">{error}</p> : null}
+        {error ? <p className="text-xs font-medium text-rose-400">{error}</p> : null}
       </form>
 
       {/* Per-plan inventory summary */}
       <section className="pd-card overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200">
-          <h3 className="font-display text-sm font-bold text-slate-900">Inventory by plan</h3>
+        <div className="px-5 py-3.5 border-b border-white/10">
+          <h3 className="font-display text-sm font-bold text-white">Inventory by plan</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <thead className="bg-white/[0.03] text-zinc-400 border-b border-white/10">
               <tr>
                 <th className="px-4 py-2.5 font-semibold">Product / Variation</th>
                 <th className="px-4 py-2.5 font-semibold">Delivery</th>
@@ -196,21 +193,21 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
                 <th className="px-4 py-2.5 font-semibold text-right">Sold</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/[0.06]">
               {planSummary.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-2.5 font-medium text-slate-900">
-                    {p.productName} <span className="text-slate-500">· {p.label}</span>
+                <tr key={p.id} className="hover:bg-white/[0.03] transition-colors">
+                  <td className="px-4 py-2.5 font-medium text-zinc-100">
+                    {p.productName} <span className="text-zinc-400">· {p.label}</span>
                   </td>
-                  <td className="px-4 py-2.5 text-slate-600">{deliveryLabel(p.deliveryType)}</td>
+                  <td className="px-4 py-2.5 text-zinc-400">{deliveryLabel(p.deliveryType)}</td>
                   <td
                     className={`px-4 py-2.5 text-right font-mono font-semibold tabular-nums ${
-                      p.effectiveStock <= 2 ? 'text-amber-700' : 'text-emerald-700'
+                      p.effectiveStock <= 2 ? 'text-amber-300' : 'text-emerald-300'
                     }`}
                   >
                     {p.effectiveStock}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono text-slate-600 tabular-nums">
+                  <td className="px-4 py-2.5 text-right font-mono text-zinc-400 tabular-nums">
                     {p.soldCount}
                   </td>
                 </tr>
@@ -222,16 +219,18 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
 
       {/* Raw Stock Items Table */}
       <section className="pd-card overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-4">
-          <h3 className="font-display text-sm font-bold text-slate-900">Vault items</h3>
-          <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-md">
+        <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <h3 className="font-display text-sm font-bold text-white">Vault items</h3>
+          <div className="flex items-center gap-1 p-0.5 bg-white/[0.05] border border-white/10 rounded-lg">
             {(['all', 'available', 'sold'] as const).map((status) => (
               <button
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`px-2.5 py-1 text-xs font-semibold rounded capitalize cursor-pointer ${
-                  statusFilter === status ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                className={`px-2.5 py-1 text-xs font-semibold rounded-md capitalize cursor-pointer transition-colors ${
+                  statusFilter === status
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-zinc-400 hover:text-zinc-100'
                 }`}
               >
                 {status}
@@ -242,7 +241,7 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <thead className="bg-white/[0.03] text-zinc-400 border-b border-white/10">
               <tr>
                 <th className="px-4 py-2.5 font-semibold">Plan</th>
                 <th className="px-4 py-2.5 font-semibold">Credential / Key</th>
@@ -251,13 +250,13 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
                 <th className="px-4 py-2.5 font-semibold text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/[0.06]">
               {visibleStock.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-2.5 text-slate-800 whitespace-nowrap">
-                    {item.productName} <span className="text-slate-400">· {item.planLabel}</span>
+                <tr key={item.id} className="hover:bg-white/[0.03] transition-colors">
+                  <td className="px-4 py-2.5 text-zinc-200 whitespace-nowrap">
+                    {item.productName} <span className="text-zinc-500">· {item.planLabel}</span>
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-slate-700">
+                  <td className="px-4 py-2.5 font-mono text-zinc-300">
                     <div className="flex items-center gap-1.5">
                       <span className="truncate max-w-[240px]">
                         {item.payloadEmail ? `${item.payloadEmail} : ` : ''}
@@ -270,10 +269,18 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
                       />
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 font-semibold capitalize text-slate-700">
-                    {item.status}
+                  <td className="px-4 py-2.5">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                        item.status === 'available'
+                          ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
+                          : 'bg-white/[0.08] text-zinc-400 ring-1 ring-white/10'
+                      }`}
+                    >
+                      {item.status}
+                    </span>
                   </td>
-                  <td className="px-4 py-2.5 text-slate-500 tabular-nums whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-zinc-400 tabular-nums whitespace-nowrap">
                     {formatDateShort(item.createdAt)}
                   </td>
                   <td className="px-4 py-2.5 text-right">
@@ -282,12 +289,12 @@ export function AdminStockTab({ stock, planSummary, onChanged }: AdminStockTabPr
                         type="button"
                         aria-label={`Delete stock item ${item.id}`}
                         onClick={() => void handleDelete(item.id)}
-                        className="inline-flex items-center justify-center h-8 w-8 rounded-md text-slate-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                        className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 cursor-pointer transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     ) : (
-                      <span className="text-slate-400">Sold</span>
+                      <span className="text-zinc-500">Sold</span>
                     )}
                   </td>
                 </tr>

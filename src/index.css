@@ -1,23 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-bengali: "Noto Sans Bengali", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-bengali: "Noto Sans Bengali", "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html,
 body {
   font-family: var(--font-sans);
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #09090b;
+  color: #f4f4f5;
   overflow-x: clip;
   scroll-behavior: smooth;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(139, 92, 246, 0.08), transparent 65%);
+  background-attachment: fixed;
 }
 
 h1,
@@ -43,7 +50,7 @@ h3,
   scrollbar-width: none;
 }
 
-/* Crisp GPU-only toast & drawer keyframes */
+/* Crisp GPU-only toast, drawer, and shimmer keyframes */
 @keyframes pd-toast-in {
   0% {
     opacity: 0;
@@ -75,6 +82,15 @@ h3,
   }
 }
 
+@keyframes pd-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .animate-toast-in {
   animation: pd-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -87,27 +103,60 @@ h3,
   animation: pd-fade-in 180ms ease-out forwards;
 }
 
-/* Layered light-theme surface card polish */
+.pd-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: pd-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Dark Obsidian glassmorphic SaaS surface cards */
 .pd-card {
   border-radius: 1rem;
-  border: 1px solid rgba(226, 232, 240, 0.92);
-  background-color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 6px 20px -12px rgba(79, 70, 229, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 10px 30px -15px rgba(0, 0, 0, 0.7);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms ease;
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 .pd-card-hover:hover {
   transform: translate3d(0, -2px, 0);
-  border-color: rgba(129, 140, 248, 0.65);
+  border-color: rgba(129, 140, 248, 0.45);
+  background-color: rgba(255, 255, 255, 0.048);
   box-shadow:
-    0 4px 12px -4px rgba(15, 23, 42, 0.08),
-    0 14px 28px -14px rgba(79, 70, 229, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+    0 1px 0 rgba(255, 255, 255, 0.09) inset,
+    0 16px 36px -16px rgba(79, 70, 229, 0.35),
+    0 4px 14px -4px rgba(0, 0, 0, 0.75);
+}
+
+/* Consistent dark obsidian form controls */
+.pd-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #0f111a;
+  color: #f4f4f5;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.pd-input::placeholder {
+  color: #71717a;
+}
+
+.pd-input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {

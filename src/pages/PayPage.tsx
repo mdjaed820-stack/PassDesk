@@ -115,7 +115,6 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
     ? selectedBundle.bundlePriceBdt
     : selectedPlan?.priceBdt || 0;
 
-  // Reset applied coupon if item changes so server-validated totals stay accurate
   useEffect(() => {
     setAppliedCoupon(null);
     setCouponError(null);
@@ -238,17 +237,17 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
       <div className="max-w-lg mx-auto px-4 pt-6 sm:pt-10">
         <ScrollReveal className="pd-card p-5 sm:p-6 space-y-5">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 px-2.5 py-0.5 text-xs font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{locale === 'bn' ? 'অর্ডার নিশ্চিত হয়েছে' : 'Order confirmed'}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <h1 className="font-display text-2xl font-bold text-slate-900 tabular-nums">
+              <h1 className="font-display text-2xl font-bold text-white tabular-nums">
                 {createdOrder.orderNumber}
               </h1>
               <CopyButton text={createdOrder.orderNumber} label="Order ID" compact />
             </div>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-zinc-400">
               {createdOrder.fulfillmentStatus === 'active'
                 ? 'Paid via wallet balance. Your credentials are ready in My Orders.'
                 : createdOrder.paymentMethod === 'takapulse'
@@ -259,29 +258,29 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
             </p>
           </div>
 
-          <div className="border-t border-b border-slate-100 py-3 space-y-2 text-sm">
+          <div className="border-t border-b border-white/[0.08] py-3 space-y-2 text-sm">
             <div className="flex justify-between gap-4">
-              <span className="text-slate-500">Plan</span>
-              <span className="font-medium text-slate-900 text-right">
+              <span className="text-zinc-400">Plan</span>
+              <span className="font-medium text-white text-right">
                 {createdOrder.productName} ({createdOrder.planLabel})
               </span>
             </div>
             {createdOrder.discountBdt && createdOrder.discountBdt > 0 ? (
-              <div className="flex justify-between gap-4 tabular-nums text-emerald-700">
+              <div className="flex justify-between gap-4 tabular-nums text-emerald-400">
                 <span>Promo ({createdOrder.couponCode})</span>
                 <span className="font-mono font-semibold">-{formatBdt(createdOrder.discountBdt)}</span>
               </div>
             ) : null}
             <div className="flex justify-between gap-4 tabular-nums">
-              <span className="text-slate-500">Total paid</span>
-              <span className="font-mono font-bold text-slate-900">
+              <span className="text-zinc-400">Total paid</span>
+              <span className="font-mono font-bold text-white">
                 {formatBdt(createdOrder.amountBdt)}
               </span>
             </div>
             {createdOrder.inviteEmail ? (
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Invite email</span>
-                <span className="font-mono text-xs text-slate-900">{createdOrder.inviteEmail}</span>
+                <span className="text-zinc-400">Invite email</span>
+                <span className="font-mono text-xs text-zinc-200">{createdOrder.inviteEmail}</span>
               </div>
             ) : null}
           </div>
@@ -291,7 +290,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
               <a
                 href={gatewayUrl}
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-sm font-semibold transition-all"
               >
                 Continue to TakaPulse
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -302,8 +301,8 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
               onClick={() => navigate({ page: 'orders' })}
               className={`flex-1 min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer active:scale-[0.98] transition-all ${
                 gatewayUrl
-                  ? 'border border-slate-300 text-slate-700 hover:bg-slate-50'
-                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                  ? 'border border-white/15 bg-white/[0.04] text-zinc-200 hover:bg-white/[0.08]'
+                  : 'bg-indigo-600 hover:bg-indigo-500 text-white'
               }`}
             >
               {locale === 'bn' ? 'আমার অর্ডার দেখুন' : 'Open My Orders'}
@@ -315,12 +314,12 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-3 sm:px-4 pt-3 sm:pt-6">
-      <div className="mb-2.5 flex items-center justify-between gap-3">
+    <div className="max-w-lg mx-auto px-3 sm:px-4 pt-4 sm:pt-7">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => navigate({ page: 'home' })}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t.nav.store}
@@ -328,19 +327,19 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
         {selectedPlan ? (
           <div className="flex items-center gap-1.5 tabular-nums">
             {discountBdt > 0 ? (
-              <span className="font-mono text-xs text-slate-400 line-through">
+              <span className="font-mono text-xs text-zinc-500 line-through">
                 {formatBdt(subtotalBdt)}
               </span>
             ) : null}
-            <span className="font-mono text-base font-bold text-indigo-700">
+            <span className="font-mono text-base font-bold text-indigo-300">
               {t.checkout.total} {formatBdt(finalAmountBdt)}
             </span>
           </div>
         ) : null}
       </div>
 
-      {/* Compact Mobile-First /pay Checkout Card */}
-      <form onSubmit={handleSubmit} className="pd-card p-4 sm:p-5 space-y-3.5">
+      {/* Dark Obsidian /pay Checkout Card */}
+      <form onSubmit={handleSubmit} className="pd-card p-4 sm:p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -348,19 +347,20 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                 <img
                   src={settings.logoUrl}
                   alt={settings.storeName}
+                  referrerPolicy="no-referrer"
                   className="h-6 w-auto max-w-[112px] object-contain shrink-0"
                 />
               ) : null}
-              <h1 className="font-display text-lg font-bold text-slate-900 leading-tight truncate">
+              <h1 className="font-display text-lg font-bold text-white leading-tight truncate">
                 {t.checkout.title}
               </h1>
             </div>
             {selectedBundle ? (
-              <p className="text-xs font-medium text-indigo-700 truncate mt-0.5">
+              <p className="text-xs font-medium text-indigo-300 truncate mt-0.5">
                 {selectedBundle.name} · {t.bundles.save} {formatBdt(selectedBundle.savingsBdt)}
               </p>
             ) : selectedPlan ? (
-              <p className="text-xs text-slate-500 truncate mt-0.5">
+              <p className="text-xs text-zinc-400 truncate mt-0.5">
                 {selectedPlan.productName} · {selectedPlan.durationLabel} ·{' '}
                 {deliveryLabel(selectedPlan.deliveryType)}
               </p>
@@ -371,7 +371,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
             <button
               type="button"
               onClick={() => setActiveBundleId(undefined)}
-              className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="text-[11px] font-semibold text-zinc-400 hover:text-white underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               Switch plan
             </button>
@@ -380,10 +380,10 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
               aria-label="Change subscription plan"
               value={selectedPlanId}
               onChange={(e) => setSelectedPlanId(e.target.value)}
-              className="max-w-[146px] min-h-[34px] px-2 py-1 text-xs border border-slate-200 rounded-lg bg-slate-50 text-slate-800"
+              className="pd-input max-w-[150px] min-h-[34px] px-2 py-1 text-xs"
             >
               {allPlans.map((plan) => (
-                <option key={plan.id} value={plan.id}>
+                <option key={plan.id} value={plan.id} className="bg-[#0f111a] text-zinc-100">
                   {plan.productName.split('—')[0].trim()} ({plan.durationLabel})
                 </option>
               ))}
@@ -393,20 +393,20 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
 
         {/* Combo Bundle Summary Strip */}
         {selectedBundle ? (
-          <div className="rounded-xl bg-gradient-to-r from-indigo-50 to-violet-50 border border-indigo-200/80 px-3.5 py-2.5 space-y-1.5">
+          <div className="rounded-xl bg-gradient-to-r from-indigo-500/15 to-violet-500/15 border border-indigo-400/25 px-3.5 py-2.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-bold text-indigo-900">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-bold text-indigo-200">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
                 {selectedBundle.badgeLabel}
               </span>
-              <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold tabular-nums">
+              <span className="rounded-full bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30 px-2 py-0.5 text-[10px] font-bold tabular-nums">
                 {t.bundles.save} {formatBdt(selectedBundle.savingsBdt)}
               </span>
             </div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-700">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-300">
               {selectedBundle.items.map((item) => (
                 <span key={item} className="inline-flex items-center gap-1">
-                  <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" aria-hidden="true" />
+                  <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" aria-hidden="true" />
                   {item}
                 </span>
               ))}
@@ -414,11 +414,11 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
           </div>
         ) : null}
 
-        {/* Scrollable Method Switcher: TakaPulse primary + bKash / Nagad / Rocket / Wallet */}
+        {/* Method Switcher */}
         <div
           role="radiogroup"
           aria-label="Payment method"
-          className="flex flex-nowrap items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto no-scrollbar"
+          className="flex flex-nowrap items-center gap-1 p-1 bg-white/[0.04] border border-white/10 rounded-xl overflow-x-auto no-scrollbar"
         >
           {(['takapulse', 'bkash', 'nagad', 'rocket', 'wallet'] as PaymentMethod[]).map((m) => {
             const active = method === m;
@@ -434,8 +434,8 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                 }}
                 className={`flex-1 min-h-[36px] px-2.5 rounded-lg text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-white text-indigo-700 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {paymentMethodLabel(m)}
@@ -444,30 +444,30 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
           })}
         </div>
 
-        {/* TakaPulse Central Gateway Mode */}
+        {/* TakaPulse Gateway Mode */}
         {method === 'takapulse' ? (
-          <div className="rounded-xl bg-indigo-50/80 border border-indigo-200/80 px-3.5 py-3 space-y-1.5">
+          <div className="rounded-xl bg-indigo-500/10 border border-indigo-400/25 px-3.5 py-3 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900">
-                <Zap className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-200">
+                <Zap className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
                 {t.checkout.takapulseHeading}
               </span>
-              <span className="text-[11px] font-semibold text-indigo-700">
+              <span className="text-[11px] font-semibold text-indigo-300">
                 bKash · Nagad · Rocket
               </span>
             </div>
-            <p className="text-xs leading-relaxed text-indigo-900/80">
+            <p className="text-xs leading-relaxed text-zinc-300">
               {t.checkout.takapulseTip}
             </p>
           </div>
         ) : method !== 'wallet' ? (
           <>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div className="rounded-xl bg-[#0f111a] border border-white/10 px-3 py-2.5 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500">
+                <p className="text-[11px] font-medium text-zinc-400">
                   {paymentMethodLabel(method)} Personal (Send Money)
                 </p>
-                <p className="font-mono text-base font-bold text-slate-900 tracking-wide tabular-nums">
+                <p className="font-mono text-base font-bold text-white tracking-wide tabular-nums">
                   {receivingNumber}
                 </p>
               </div>
@@ -478,7 +478,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="trx-input" className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="trx-input" className="block text-xs font-semibold text-zinc-300">
                 Transaction ID (TrxID)
               </label>
               <div className="flex gap-2">
@@ -490,12 +490,12 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                   onChange={(e) => setTrxId(e.target.value.toUpperCase())}
                   placeholder="e.g. CBL8X92K1M"
                   autoComplete="off"
-                  className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="pd-input flex-1 min-h-[42px] px-3 py-2 font-mono text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => void handlePasteTrx()}
-                  className="inline-flex items-center gap-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:scale-[0.97] text-xs font-semibold text-slate-700 whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                  className="inline-flex items-center gap-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-white/12 bg-white/[0.05] hover:bg-white/[0.1] active:scale-[0.97] text-xs font-semibold text-zinc-200 whitespace-nowrap shrink-0 cursor-pointer transition-all"
                 >
                   <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
                   Paste
@@ -504,14 +504,14 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
             </div>
           </>
         ) : (
-          <div className="rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-3 text-xs text-indigo-900 space-y-1">
+          <div className="rounded-xl bg-indigo-500/10 border border-indigo-400/25 px-3.5 py-3 text-xs text-indigo-100 space-y-1">
             {buyerUser ? (
               <>
                 <div className="flex items-center justify-between font-semibold tabular-nums">
                   <span>Available wallet balance</span>
-                  <span className="font-mono">{formatBdt(buyerUser.walletBalanceBdt)}</span>
+                  <span className="font-mono text-white">{formatBdt(buyerUser.walletBalanceBdt)}</span>
                 </div>
-                <p className="text-indigo-700">
+                <p className="text-indigo-200/80">
                   {buyerUser.walletBalanceBdt >= finalAmountBdt
                     ? 'Instant delivery unlocks immediately upon payment.'
                     : 'Balance is below payable total. Top up from Account or pay via TakaPulse.'}
@@ -523,7 +523,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                 <button
                   type="button"
                   onClick={() => navigate({ page: 'account' })}
-                  className="underline font-semibold whitespace-nowrap cursor-pointer"
+                  className="underline font-semibold text-indigo-300 hover:text-white whitespace-nowrap cursor-pointer"
                 >
                   Sign in
                 </button>
@@ -533,13 +533,13 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
         )}
 
         {/* Compact Promo / Coupon Box */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
+        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="promo-input"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300"
             >
-              <Tag className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+              <Tag className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
               {t.checkout.promoLabel}
             </label>
             {!appliedCoupon ? (
@@ -549,7 +549,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                     key={code}
                     type="button"
                     onClick={() => void handleApplyCoupon(code)}
-                    className="rounded-md bg-white border border-slate-200 hover:border-indigo-300 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 cursor-pointer transition-colors"
+                    className="rounded-md bg-[#0f111a] border border-white/12 hover:border-indigo-400/50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-300 cursor-pointer transition-colors"
                   >
                     {code}
                   </button>
@@ -559,10 +559,10 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
           </div>
 
           {appliedCoupon ? (
-            <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs">
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-500/12 border border-emerald-500/30 px-3 py-2 text-xs">
               <div className="min-w-0">
-                <span className="font-mono font-bold text-emerald-800">{appliedCoupon.code}</span>
-                <span className="text-emerald-700 ml-1.5">
+                <span className="font-mono font-bold text-emerald-300">{appliedCoupon.code}</span>
+                <span className="text-emerald-200/90 ml-1.5">
                   · {appliedCoupon.label} (-{formatBdt(appliedCoupon.discountBdt)})
                 </span>
               </div>
@@ -574,7 +574,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                   setCouponError(null);
                 }}
                 aria-label="Remove promo code"
-                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-800 hover:text-rose-700 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-300 hover:text-rose-300 cursor-pointer shrink-0"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 {t.checkout.remove}
@@ -591,13 +591,13 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                   setCouponError(null);
                 }}
                 placeholder={t.checkout.promoPlaceholder}
-                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input flex-1 min-h-[38px] px-3 py-1.5 font-mono text-xs"
               />
               <button
                 type="button"
                 disabled={couponBusy || !couponInput.trim()}
                 onClick={() => void handleApplyCoupon()}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-xs font-semibold active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 disabled:bg-white/[0.04] disabled:text-zinc-600 text-white text-xs font-semibold active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0"
               >
                 {couponBusy ? '...' : t.checkout.apply}
               </button>
@@ -605,20 +605,20 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
           )}
 
           {couponError ? (
-            <p className="text-[11px] font-medium text-rose-700">{couponError}</p>
+            <p className="text-[11px] font-medium text-rose-300">{couponError}</p>
           ) : null}
 
           {discountBdt > 0 ? (
-            <div className="pt-1.5 border-t border-slate-200/80 space-y-1 text-xs tabular-nums">
-              <div className="flex justify-between text-slate-500">
+            <div className="pt-1.5 border-t border-white/[0.08] space-y-1 text-xs tabular-nums">
+              <div className="flex justify-between text-zinc-400">
                 <span>{t.checkout.subtotal}</span>
                 <span className="font-mono">{formatBdt(subtotalBdt)}</span>
               </div>
-              <div className="flex justify-between text-emerald-700 font-semibold">
+              <div className="flex justify-between text-emerald-400 font-semibold">
                 <span>{t.checkout.discount}</span>
                 <span className="font-mono">-{formatBdt(discountBdt)}</span>
               </div>
-              <div className="flex justify-between text-slate-900 font-bold">
+              <div className="flex justify-between text-white font-bold">
                 <span>{t.checkout.total}</span>
                 <span className="font-mono">{formatBdt(finalAmountBdt)}</span>
               </div>
@@ -626,11 +626,11 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
           ) : null}
         </div>
 
-        {/* Essential Buyer & Invite Fields */}
+        {/* Buyer Fields */}
         <div className="space-y-2.5">
           {selectedPlan?.deliveryType === 'invite_slot' ? (
             <div className="space-y-1">
-              <label htmlFor="invite-email" className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="invite-email" className="block text-xs font-semibold text-zinc-300">
                 {locale === 'bn' ? 'ইনভাইটের জন্য ব্যক্তিগত জিমেইল' : 'Personal Gmail for invite'}
               </label>
               <input
@@ -640,14 +640,14 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="you@gmail.com"
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[42px] px-3 py-2 text-sm"
               />
             </div>
           ) : null}
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="space-y-1">
-              <label htmlFor="buyer-name" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="buyer-name" className="block text-xs font-medium text-zinc-400">
                 {locale === 'bn' ? 'পূর্ণ নাম' : 'Full name'}
               </label>
               <input
@@ -657,11 +657,11 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
                 placeholder="Your name"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[40px] px-3 py-2 text-sm"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="buyer-phone" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="buyer-phone" className="block text-xs font-medium text-zinc-400">
                 {locale === 'bn' ? 'মোবাইল নম্বর' : 'Mobile number'}
               </label>
               <input
@@ -671,14 +671,14 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                 value={buyerPhone}
                 onChange={(e) => setBuyerPhone(e.target.value)}
                 placeholder="01XXXXXXXXX"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[40px] px-3 py-2 text-sm tabular-nums"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="space-y-1">
-              <label htmlFor="buyer-email" className="block text-xs font-medium text-slate-600">
+              <label htmlFor="buyer-email" className="block text-xs font-medium text-zinc-400">
                 {locale === 'bn' ? 'রিসিপ্ট ইমেইল' : 'Receipt email'}
               </label>
               <input
@@ -688,12 +688,12 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                 value={buyerEmail}
                 onChange={(e) => setBuyerEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[40px] px-3 py-2 text-sm"
               />
             </div>
             {method !== 'wallet' && method !== 'takapulse' ? (
               <div className="space-y-1">
-                <label htmlFor="sender-phone" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="sender-phone" className="block text-xs font-medium text-zinc-400">
                   {locale === 'bn' ? 'সেন্ডার নম্বর (ঐচ্ছিক)' : 'Sender number (optional)'}
                 </label>
                 <input
@@ -702,7 +702,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
                   value={senderNumber}
                   onChange={(e) => setSenderNumber(e.target.value)}
                   placeholder="01XXXXXXXXX"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="pd-input min-h-[40px] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
             ) : null}
@@ -712,7 +712,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
         {error ? (
           <p
             role="alert"
-            className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"
+            className="text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"
           >
             {error}
           </p>
@@ -721,7 +721,7 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
         <button
           type="submit"
           disabled={submitting || !selectedPlan}
-          className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 active:scale-[0.98] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition-all cursor-pointer"
+          className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/40 active:scale-[0.98] text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
         >
           {submitting
             ? locale === 'bn'
@@ -734,8 +734,8 @@ export function PayPage({ planId, bundleId, renewOrderId }: PayPageProps) {
             : `${t.checkout.verifySubmit} ${formatBdt(finalAmountBdt)}`}
         </button>
 
-        <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500 pt-0.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500 pt-0.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
           <span>{t.checkout.securityNotice}</span>
         </div>
       </form>

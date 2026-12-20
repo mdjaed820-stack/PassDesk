@@ -64,25 +64,40 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
 
   const openClaims = warranties.filter((w) => w.status === 'open');
 
+  const paymentBadgeTone = (status: string) => {
+    if (status === 'paid') return 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30';
+    if (status === 'pending_verification') return 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30';
+    if (status === 'rejected' || status === 'failed') return 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30';
+    return 'bg-white/[0.08] text-zinc-300 ring-1 ring-white/10';
+  };
+
+  const fulfillmentBadgeTone = (status: string) => {
+    if (status === 'active') return 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30';
+    if (status === 'pending_invite') return 'bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30';
+    if (status === 'replaced') return 'bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30';
+    if (status === 'revoked' || status === 'expired') return 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30';
+    return 'bg-white/[0.08] text-zinc-300 ring-1 ring-white/10';
+  };
+
   return (
     <div className="space-y-6">
       {/* Open Warranty Claims queue */}
       {openClaims.length > 0 ? (
-        <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
-          <h2 className="font-display text-sm font-bold text-amber-900">
+        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-3">
+          <h2 className="font-display text-sm font-bold text-amber-300">
             Open warranty claims ({openClaims.length})
           </h2>
           <div className="space-y-2">
             {openClaims.map((claim) => (
               <div
                 key={claim.id}
-                className="rounded-lg bg-white border border-amber-200 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                className="rounded-xl bg-[#0f111a] border border-amber-500/20 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="space-y-0.5">
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-zinc-100">
                     {claim.orderNumber} · {claim.productName} ({claim.buyerEmail})
                   </p>
-                  <p className="text-slate-600">{claim.reason}</p>
+                  <p className="text-zinc-400">{claim.reason}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -95,7 +110,7 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
                         'Replacement issued from vault'
                       )
                     }
-                    className="min-h-[34px] px-3 rounded-md bg-indigo-600 text-white font-semibold cursor-pointer"
+                    className="min-h-[34px] px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer transition-colors"
                   >
                     Auto-replace
                   </button>
@@ -109,7 +124,7 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
                         'Claim declined'
                       )
                     }
-                    className="min-h-[34px] px-3 rounded-md border border-slate-300 bg-white text-slate-700 font-medium cursor-pointer"
+                    className="min-h-[34px] px-3 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-zinc-200 font-medium cursor-pointer transition-colors"
                   >
                     Decline
                   </button>
@@ -121,7 +136,7 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
       ) : null}
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto">
+      <div className="flex items-center gap-1 p-1 bg-white/[0.04] border border-white/10 rounded-xl overflow-x-auto no-scrollbar">
         {[
           { id: 'all', label: `All (${orders.length})` },
           {
@@ -143,7 +158,9 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
             type="button"
             onClick={() => setFilter(tab.id as typeof filter)}
             className={`min-h-[36px] px-3 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-all ${
-              filter === tab.id ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              filter === tab.id
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]'
             }`}
           >
             {tab.label}
@@ -152,13 +169,16 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
       </div>
 
       {error ? (
-        <p role="alert" className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+        <p
+          role="alert"
+          className="text-xs font-medium text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3.5 py-2.5"
+        >
           {error}
         </p>
       ) : null}
 
       {filtered.length === 0 ? (
-        <div className="pd-card px-6 py-10 text-center text-sm text-slate-500">
+        <div className="pd-card px-6 py-10 text-center text-sm text-zinc-400">
           No orders in this queue.
         </div>
       ) : (
@@ -172,8 +192,8 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
                 <article className="pd-card pd-card-hover p-4 sm:p-5 space-y-3">
                   <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                        <span className="font-mono font-semibold text-slate-900">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+                        <span className="font-mono font-semibold text-white">
                           {order.orderNumber}
                         </span>
                         <CopyButton text={order.orderNumber} label="Order #" compact />
@@ -182,185 +202,193 @@ export function AdminOrdersTab({ orders, warranties, onChanged }: AdminOrdersTab
                         {order.trxId ? (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="font-mono text-slate-700">{order.trxId}</span>
+                            <span className="font-mono text-zinc-200">{order.trxId}</span>
                             <CopyButton text={order.trxId} label="TrxID" compact />
                           </>
                         ) : null}
                         <span aria-hidden="true">·</span>
-                        <span className="rounded-full bg-slate-100 text-slate-800 px-2 py-0.5 text-[11px] font-semibold">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${paymentBadgeTone(
+                            order.paymentStatus
+                          )}`}
+                        >
                           {paymentStatusLabel(order.paymentStatus)}
                         </span>
-                        <span className="rounded-full bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70 px-2 py-0.5 text-[11px] font-semibold">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${fulfillmentBadgeTone(
+                            order.fulfillmentStatus
+                          )}`}
+                        >
                           {fulfillmentStatusLabel(order.fulfillmentStatus)}
                         </span>
                         {order.couponCode ? (
-                          <span className="rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 px-2 py-0.5 text-[11px] font-mono font-semibold">
+                          <span className="rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 px-2 py-0.5 text-[11px] font-mono font-semibold">
                             {order.couponCode}
                           </span>
                         ) : null}
                       </div>
-                      <h3 className="font-display text-sm sm:text-base font-bold text-slate-900">
+                      <h3 className="font-display text-sm sm:text-base font-bold text-white">
                         {order.productName} — {order.planLabel}
                       </h3>
-                      <p className="text-xs text-slate-600 tabular-nums">
+                      <p className="text-xs text-zinc-400 tabular-nums">
                         {order.buyerName} · {order.buyerEmail} · {order.buyerPhone} ·{' '}
-                        <span className="font-mono font-semibold text-slate-900">
+                        <span className="font-mono font-semibold text-white">
                           {formatBdt(order.amountBdt)}
                         </span>
                       </p>
                       {order.inviteEmail ? (
-                        <p className="text-xs text-indigo-700">
+                        <p className="text-xs text-indigo-300">
                           Invite target: <span className="font-mono">{order.inviteEmail}</span>
                         </p>
                       ) : null}
                     </div>
 
-                  <div className="text-left lg:text-right text-xs tabular-nums shrink-0">
-                    <p
-                      className={`font-semibold ${
-                        expiry.tone === 'warning'
-                          ? 'text-amber-700'
-                          : expiry.tone === 'expired'
-                          ? 'text-rose-700'
-                          : 'text-slate-700'
-                      }`}
-                    >
-                      {expiry.label}
-                    </p>
-                    <p className="text-slate-500">Placed {formatDateShort(order.createdAt)}</p>
-                  </div>
-                </div>
-
-                {/* Action buttons */}
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                  {order.paymentStatus === 'pending_verification' ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          void runAction(
-                            order.id,
-                            `/api/admin/orders/${order.id}/approve`,
-                            undefined,
-                            order.deliveryType === 'instant_stock'
-                              ? 'Payment approved & stock auto-delivered'
-                              : 'Payment approved & moved to Invite Queue'
-                          )
-                        }
-                        className="min-h-[36px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+                    <div className="text-left lg:text-right text-xs tabular-nums shrink-0">
+                      <p
+                        className={`font-semibold ${
+                          expiry.tone === 'warning'
+                            ? 'text-amber-300'
+                            : expiry.tone === 'expired'
+                            ? 'text-rose-400'
+                            : 'text-zinc-200'
+                        }`}
                       >
-                        Approve TrxID
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          void runAction(
-                            order.id,
-                            `/api/admin/orders/${order.id}/reject`,
-                            undefined,
-                            'Order rejected'
-                          )
-                        }
-                        className="min-h-[36px] px-3 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 active:scale-[0.98] text-xs font-semibold text-slate-700 cursor-pointer transition-all"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  ) : null}
-
-                  {order.fulfillmentStatus === 'pending_invite' ? (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        void runAction(
-                          order.id,
-                          `/api/admin/orders/${order.id}/complete-invite`,
-                          { note: 'Family invitation sent and confirmed active.' },
-                          'Marked invite as Active'
-                        )
-                      }
-                      className="min-h-[36px] px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
-                    >
-                      Confirm invite sent
-                    </button>
-                  ) : null}
-
-                  {order.paymentStatus === 'paid' ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReplaceOrderId(replaceOrderId === order.id ? null : order.id);
-                        setError(null);
-                      }}
-                      className="min-h-[36px] px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-xs font-semibold text-slate-700 cursor-pointer transition-all"
-                    >
-                      Assign replacement
-                    </button>
-                  ) : null}
-                </div>
-
-                {/* Manual / Vault replacement box */}
-                {replaceOrderId === order.id ? (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
-                    <p className="text-xs font-semibold text-slate-800">
-                      Leave fields blank to pull next available item from Stock Vault, or paste a
-                      replacement below.
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <input
-                        type="text"
-                        value={replaceEmail}
-                        onChange={(e) => setReplaceEmail(e.target.value)}
-                        placeholder="Replacement email (optional)"
-                        className="min-h-[38px] px-3 py-1.5 rounded-md border border-slate-300 bg-white font-mono text-xs"
-                      />
-                      <input
-                        type="text"
-                        value={replaceSecret}
-                        onChange={(e) => setReplaceSecret(e.target.value)}
-                        placeholder="Replacement password / key (optional)"
-                        className="min-h-[38px] px-3 py-1.5 rounded-md border border-slate-300 bg-white font-mono text-xs"
-                      />
-                    </div>
-                    <input
-                      type="text"
-                      value={replaceNote}
-                      onChange={(e) => setReplaceNote(e.target.value)}
-                      className="w-full min-h-[38px] px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs"
-                    />
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          void runAction(
-                            order.id,
-                            `/api/admin/orders/${order.id}/replace`,
-                            {
-                              email: replaceEmail.trim(),
-                              secret: replaceSecret.trim(),
-                              note: replaceNote.trim(),
-                            },
-                            'Replacement assigned'
-                          )
-                        }
-                        className="min-h-[36px] px-3.5 rounded-md bg-indigo-600 text-white text-xs font-semibold cursor-pointer"
-                      >
-                        Issue replacement
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setReplaceOrderId(null)}
-                        className="min-h-[36px] px-3 rounded-md border border-slate-300 bg-white text-xs font-medium text-slate-700 cursor-pointer"
-                      >
-                        Cancel
-                      </button>
+                        {expiry.label}
+                      </p>
+                      <p className="text-zinc-500">Placed {formatDateShort(order.createdAt)}</p>
                     </div>
                   </div>
-                ) : null}
+
+                  {/* Action buttons */}
+                  <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-white/10">
+                    {order.paymentStatus === 'pending_verification' ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void runAction(
+                              order.id,
+                              `/api/admin/orders/${order.id}/approve`,
+                              undefined,
+                              order.deliveryType === 'instant_stock'
+                                ? 'Payment approved & stock auto-delivered'
+                                : 'Payment approved & moved to Invite Queue'
+                            )
+                          }
+                          className="min-h-[36px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+                        >
+                          Approve TrxID
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void runAction(
+                              order.id,
+                              `/api/admin/orders/${order.id}/reject`,
+                              undefined,
+                              'Order rejected'
+                            )
+                          }
+                          className="min-h-[36px] px-3 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-rose-500/15 hover:border-rose-500/30 hover:text-rose-300 active:scale-[0.98] text-xs font-semibold text-zinc-200 cursor-pointer transition-all"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    ) : null}
+
+                    {order.fulfillmentStatus === 'pending_invite' ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void runAction(
+                            order.id,
+                            `/api/admin/orders/${order.id}/complete-invite`,
+                            { note: 'Family invitation sent and confirmed active.' },
+                            'Marked invite as Active'
+                          )
+                        }
+                        className="min-h-[36px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+                      >
+                        Confirm invite sent
+                      </button>
+                    ) : null}
+
+                    {order.paymentStatus === 'paid' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReplaceOrderId(replaceOrderId === order.id ? null : order.id);
+                          setError(null);
+                        }}
+                        className="min-h-[36px] px-3 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] active:scale-[0.98] text-xs font-semibold text-zinc-200 cursor-pointer transition-all"
+                      >
+                        Assign replacement
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {/* Manual / Vault replacement box */}
+                  {replaceOrderId === order.id ? (
+                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 space-y-2.5">
+                      <p className="text-xs font-semibold text-zinc-200">
+                        Leave fields blank to pull next available item from Stock Vault, or paste a
+                        replacement below.
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          value={replaceEmail}
+                          onChange={(e) => setReplaceEmail(e.target.value)}
+                          placeholder="Replacement email (optional)"
+                          className="pd-input min-h-[38px] px-3 py-1.5 font-mono text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={replaceSecret}
+                          onChange={(e) => setReplaceSecret(e.target.value)}
+                          placeholder="Replacement password / key (optional)"
+                          className="pd-input min-h-[38px] px-3 py-1.5 font-mono text-xs"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={replaceNote}
+                        onChange={(e) => setReplaceNote(e.target.value)}
+                        className="pd-input min-h-[38px] px-3 py-1.5 text-xs"
+                      />
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void runAction(
+                              order.id,
+                              `/api/admin/orders/${order.id}/replace`,
+                              {
+                                email: replaceEmail.trim(),
+                                secret: replaceSecret.trim(),
+                                note: replaceNote.trim(),
+                              },
+                              'Replacement assigned'
+                            )
+                          }
+                          className="min-h-[36px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                        >
+                          Issue replacement
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReplaceOrderId(null)}
+                          className="min-h-[36px] px-3 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-medium text-zinc-300 cursor-pointer transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
                 </article>
               </ScrollReveal>
             );

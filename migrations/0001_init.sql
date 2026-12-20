@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   phone TEXT,
   full_name TEXT NOT NULL,
+  avatar_url TEXT,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'buyer' CHECK (role IN ('buyer', 'admin')),
   wallet_balance_bdt INTEGER NOT NULL DEFAULT 0 CHECK (wallet_balance_bdt >= 0),
@@ -86,6 +87,9 @@ CREATE TABLE IF NOT EXISTS orders (
   delivery_type TEXT NOT NULL CHECK (delivery_type IN ('instant_stock', 'invite_slot')),
   invite_email TEXT,
   amount_bdt INTEGER NOT NULL CHECK (amount_bdt > 0),
+  discount_bdt INTEGER NOT NULL DEFAULT 0,
+  coupon_code TEXT,
+  bundle_id TEXT,
   payment_method TEXT NOT NULL CHECK (payment_method IN ('takapulse', 'bkash', 'nagad', 'rocket', 'wallet')),
   sender_number TEXT,
   trx_id TEXT,
@@ -128,13 +132,51 @@ CREATE TABLE IF NOT EXISTS warranty_claims (
   order_id TEXT NOT NULL,
   user_id TEXT,
   buyer_email TEXT NOT NULL,
+  issue_type TEXT NOT NULL DEFAULT 'login_issue',
   reason TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'replaced', 'declined')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'replaced', 'resolved', 'declined')),
   resolution_note TEXT,
   replacement_stock_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   resolved_at TEXT,
   FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS coupons (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  discount_type TEXT NOT NULL CHECK (discount_type IN ('percent', 'flat')),
+  discount_value INTEGER NOT NULL CHECK (discount_value > 0),
+  min_order_bdt INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT,
+  used_count INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS stock_alerts (
+  id TEXT PRIMARY KEY,
+  product_id TEXT NOT NULL,
+  plan_id TEXT,
+  email TEXT NOT NULL COLLATE NOCASE,
+  status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'notified')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS bundles (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  tagline TEXT NOT NULL,
+  badge_label TEXT NOT NULL DEFAULT 'Popular',
+  accent TEXT NOT NULL DEFAULT 'indigo' CHECK (accent IN ('indigo', 'violet')),
+  items_json TEXT NOT NULL DEFAULT '[]',
+  primary_plan_id TEXT NOT NULL,
+  original_price_bdt INTEGER NOT NULL CHECK (original_price_bdt > 0),
+  bundle_price_bdt INTEGER NOT NULL CHECK (bundle_price_bdt > 0),
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (primary_plan_id) REFERENCES plans(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS settings (
@@ -158,3 +200,6 @@ CREATE INDEX IF NOT EXISTS idx_transactions_order_id ON transactions(order_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_trx_id ON transactions(trx_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_user_id ON transactions(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_warranty_claims_status ON warranty_claims(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_coupons_code ON coupons(code);
+CREATE INDEX IF NOT EXISTS idx_stock_alerts_status ON stock_alerts(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_bundles_active ON bundles(active);

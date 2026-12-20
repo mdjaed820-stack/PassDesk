@@ -56,7 +56,6 @@ export function AccountPage() {
     }
   }, [buyerToken, buyerUser, loadTransactions, refreshBuyerProfile]);
 
-  // Listen for iframe-safe Google OAuth popup completion & redirect fallback
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const oauthState = params.get('oauth');
@@ -103,7 +102,6 @@ export function AccountPage() {
       }
       const popup = window.open(data.url, 'google_oauth', 'width=560,height=680');
       if (!popup) {
-        // Fallback when popup blockers prevent a new window
         window.location.assign(data.url);
         return;
       }
@@ -173,10 +171,10 @@ export function AccountPage() {
     return (
       <div className="max-w-md mx-auto px-4 pt-8 sm:pt-12 space-y-5">
         <div className="space-y-1 text-center">
-          <h1 className="font-display text-2xl font-bold text-slate-900">
+          <h1 className="font-display text-2xl font-bold text-white">
             {locale === 'bn' ? 'ক্রেতা অ্যাকাউন্ট' : 'Buyer Account'}
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-zinc-400">
             {locale === 'bn'
               ? 'অর্ডার সংরক্ষণ করুন, ওয়ালেট ব্যালেন্স পরিচালনা করুন এবং ১ ক্লিকে রিনিউ করুন।'
               : 'Save your orders, manage wallet balance, and renew subscriptions in one tap.'}
@@ -184,7 +182,7 @@ export function AccountPage() {
         </div>
 
         <ScrollReveal className="pd-card p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-white/[0.04] border border-white/10 rounded-xl">
             <button
               type="button"
               onClick={() => {
@@ -192,7 +190,7 @@ export function AccountPage() {
                 setAuthError(null);
               }}
               className={`min-h-[38px] text-xs font-semibold rounded-lg cursor-pointer transition-all ${
-                mode === 'register' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+                mode === 'register' ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
               }`}
             >
               Create account
@@ -204,7 +202,7 @@ export function AccountPage() {
                 setAuthError(null);
               }}
               className={`min-h-[38px] text-xs font-semibold rounded-lg cursor-pointer transition-all ${
-                mode === 'login' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+                mode === 'login' ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
               }`}
             >
               Sign in
@@ -215,7 +213,7 @@ export function AccountPage() {
             {mode === 'register' ? (
               <>
                 <div className="space-y-1">
-                  <label htmlFor="acc-name" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="acc-name" className="block text-xs font-medium text-zinc-300">
                     Full name
                   </label>
                   <input
@@ -225,11 +223,11 @@ export function AccountPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Rakib Hasan"
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="pd-input min-h-[42px] px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="acc-phone" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="acc-phone" className="block text-xs font-medium text-zinc-300">
                     Mobile number
                   </label>
                   <input
@@ -238,14 +236,14 @@ export function AccountPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="01XXXXXXXXX"
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="pd-input min-h-[42px] px-3 py-2 text-sm tabular-nums"
                   />
                 </div>
               </>
             ) : null}
 
             <div className="space-y-1">
-              <label htmlFor="acc-email" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="acc-email" className="block text-xs font-medium text-zinc-300">
                 Email address
               </label>
               <input
@@ -255,12 +253,12 @@ export function AccountPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[42px] px-3 py-2 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="acc-pass" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="acc-pass" className="block text-xs font-medium text-zinc-300">
                 Password
               </label>
               <input
@@ -271,12 +269,15 @@ export function AccountPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="8+ characters"
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pd-input min-h-[42px] px-3 py-2 text-sm"
               />
             </div>
 
             {authError ? (
-              <p role="alert" className="text-xs font-medium text-rose-700">
+              <p
+                role="alert"
+                className="text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2"
+              >
                 {authError}
               </p>
             ) : null}
@@ -284,7 +285,7 @@ export function AccountPage() {
             <button
               type="submit"
               disabled={authBusy}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 cursor-pointer transition-all"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 cursor-pointer transition-all"
             >
               {authBusy ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create buyer account'}
             </button>
@@ -293,17 +294,17 @@ export function AccountPage() {
           {settings.googleLoginEnabled ? (
             <div className="space-y-3 pt-1">
               <div className="relative flex items-center">
-                <div className="flex-1 border-t border-slate-200" />
-                <span className="px-2.5 text-[11px] font-medium text-slate-400">
+                <div className="flex-1 border-t border-white/10" />
+                <span className="px-2.5 text-[11px] font-medium text-zinc-500">
                   {locale === 'bn' ? 'অথবা' : 'OR'}
                 </span>
-                <div className="flex-1 border-t border-slate-200" />
+                <div className="flex-1 border-t border-white/10" />
               </div>
               <button
                 type="button"
                 disabled={googleBusy}
                 onClick={() => void handleGoogleSignIn()}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer transition-all"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] active:scale-[0.98] text-zinc-100 text-sm font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer transition-all"
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -342,21 +343,21 @@ export function AccountPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
         <div className="flex items-center gap-3 min-w-0">
           {buyerUser.avatarUrl ? (
             <img
               src={buyerUser.avatarUrl}
               alt={buyerUser.fullName}
               referrerPolicy="no-referrer"
-              className="h-11 w-11 rounded-full object-cover ring-2 ring-indigo-100 shrink-0"
+              className="h-11 w-11 rounded-full object-cover ring-2 ring-indigo-500/40 shrink-0"
             />
           ) : null}
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold text-slate-900 truncate">
+            <h1 className="font-display text-2xl font-bold text-white truncate">
               {buyerUser.fullName}
             </h1>
-            <p className="text-xs text-slate-600 truncate">
+            <p className="text-xs text-zinc-400 truncate">
               {buyerUser.email}
               {buyerUser.phone ? ` · ${buyerUser.phone}` : ''}
             </p>
@@ -366,7 +367,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => navigate({ page: 'orders' })}
-            className="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-xs font-semibold text-slate-700 cursor-pointer transition-all"
+            className="min-h-[40px] px-4 py-2 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.98] text-xs font-semibold text-zinc-200 cursor-pointer transition-all"
           >
             View Orders
           </button>
@@ -375,7 +376,7 @@ export function AccountPage() {
             onClick={() => {
               void logoutBuyer().then(() => showNotice('Signed out'));
             }}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-xs font-semibold text-slate-700 cursor-pointer transition-all"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-rose-500/15 hover:border-rose-500/30 hover:text-rose-200 active:scale-[0.98] text-xs font-semibold text-zinc-200 cursor-pointer transition-all"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             Sign out
@@ -386,14 +387,14 @@ export function AccountPage() {
       {/* Wallet Summary + Top-Up */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         <ScrollReveal className="md:col-span-5 pd-card p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-700">
+          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-300">
             <Wallet className="h-4 w-4" aria-hidden="true" />
             PassDesk Wallet
           </div>
-          <p className="font-mono text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="font-mono text-3xl font-bold text-white tabular-nums">
             <AnimatedCounter value={buyerUser.walletBalanceBdt} prefix="৳" />
           </p>
-          <p className="text-xs leading-relaxed text-slate-600">
+          <p className="text-xs leading-relaxed text-zinc-400">
             Use wallet balance at checkout for immediate credential delivery without waiting for
             manual TrxID checks.
           </p>
@@ -401,15 +402,15 @@ export function AccountPage() {
 
         <ScrollReveal delayMs={60} className="md:col-span-7 pd-card p-5 space-y-3.5">
           <form onSubmit={handleTopup} className="space-y-3.5">
-            <h2 className="font-display text-base font-bold text-slate-900">Request wallet top-up</h2>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+            <h2 className="font-display text-base font-bold text-white">Request wallet top-up</h2>
+            <div className="grid grid-cols-3 gap-1 p-1 bg-white/[0.04] border border-white/10 rounded-xl">
               {(['bkash', 'nagad', 'rocket'] as PaymentMethod[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setTopupMethod(m)}
                   className={`min-h-[36px] text-xs font-semibold rounded-lg cursor-pointer transition-all ${
-                    topupMethod === m ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
+                    topupMethod === m ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   {paymentMethodLabel(m)}
@@ -419,7 +420,7 @@ export function AccountPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label htmlFor="tu-amt" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="tu-amt" className="block text-xs font-medium text-zinc-400">
                   Amount (৳)
                 </label>
                 <input
@@ -429,11 +430,11 @@ export function AccountPage() {
                   required
                   value={topupAmount}
                   onChange={(e) => setTopupAmount(e.target.value)}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm tabular-nums"
+                  className="pd-input min-h-[40px] px-3 py-2 font-mono text-sm tabular-nums"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="tu-sender" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="tu-sender" className="block text-xs font-medium text-zinc-400">
                   Sender phone
                 </label>
                 <input
@@ -443,11 +444,11 @@ export function AccountPage() {
                   value={topupSender}
                   onChange={(e) => setTopupSender(e.target.value)}
                   placeholder="01XXXXXXXXX"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 text-sm tabular-nums"
+                  className="pd-input min-h-[40px] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="tu-trx" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="tu-trx" className="block text-xs font-medium text-zinc-400">
                   TrxID
                 </label>
                 <input
@@ -457,17 +458,17 @@ export function AccountPage() {
                   value={topupTrx}
                   onChange={(e) => setTopupTrx(e.target.value.toUpperCase())}
                   placeholder="TRX123456"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm"
+                  className="pd-input min-h-[40px] px-3 py-2 font-mono text-sm"
                 />
               </div>
             </div>
 
-            {topupError ? <p className="text-xs text-rose-700 font-medium">{topupError}</p> : null}
+            {topupError ? <p className="text-xs text-rose-300 font-medium">{topupError}</p> : null}
 
             <button
               type="submit"
               disabled={topupBusy}
-              className="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+              className="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
             >
               {topupBusy ? 'Submitting...' : 'Submit top-up TrxID'}
             </button>
@@ -477,15 +478,15 @@ export function AccountPage() {
 
       {/* Transaction History */}
       <ScrollReveal as="section" className="pd-card overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200">
-          <h2 className="font-display text-sm font-bold text-slate-900">Transaction history</h2>
+        <div className="px-5 py-3.5 border-b border-white/[0.08]">
+          <h2 className="font-display text-sm font-bold text-white">Transaction history</h2>
         </div>
         {transactions.length === 0 ? (
-          <p className="px-5 py-8 text-xs text-slate-500 text-center">No transactions yet.</p>
+          <p className="px-5 py-8 text-xs text-zinc-500 text-center">No transactions yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <thead className="bg-white/[0.03] text-zinc-400 border-b border-white/[0.08]">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Date</th>
                   <th className="px-4 py-2.5 font-semibold">Type</th>
@@ -495,28 +496,38 @@ export function AccountPage() {
                   <th className="px-4 py-2.5 font-semibold text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {transactions.map((txn) => (
-                  <tr key={txn.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5 text-slate-600 tabular-nums whitespace-nowrap">
+                  <tr key={txn.id} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="px-4 py-2.5 text-zinc-400 tabular-nums whitespace-nowrap">
                       {formatDateShort(txn.createdAt)}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-800 whitespace-nowrap">
+                    <td className="px-4 py-2.5 text-zinc-200 whitespace-nowrap">
                       {txn.type === 'wallet_topup' ? 'Wallet top-up' : 'Order payment'}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-700">
+                    <td className="px-4 py-2.5 text-zinc-300">
                       {paymentMethodLabel(txn.method)}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-slate-700">
+                    <td className="px-4 py-2.5 font-mono text-zinc-300">
                       <div className="inline-flex items-center gap-1.5">
                         <span>{txn.trxId || '—'}</span>
                         {txn.trxId ? <CopyButton text={txn.trxId} label="TrxID" compact /> : null}
                       </div>
                     </td>
-                    <td className="px-4 py-2.5 font-medium text-slate-800 capitalize">
-                      {txn.status}
+                    <td className="px-4 py-2.5 font-medium capitalize">
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${
+                          txn.status === 'verified'
+                            ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
+                            : txn.status === 'rejected'
+                            ? 'bg-rose-500/15 text-rose-300 ring-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-300 ring-amber-500/30'
+                        }`}
+                      >
+                        {txn.status}
+                      </span>
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-semibold text-slate-900 tabular-nums">
+                    <td className="px-4 py-2.5 text-right font-mono font-semibold text-white tabular-nums">
                       {formatBdt(txn.amountBdt)}
                     </td>
                   </tr>

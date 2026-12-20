@@ -190,8 +190,8 @@ export function OrdersPage() {
               title={compact ? label : undefined}
               className={`w-full min-h-[42px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                 active
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-indigo-500/18 text-indigo-200 ring-1 ring-indigo-500/30'
+                  : 'text-zinc-400 hover:bg-white/[0.06] hover:text-white'
               } ${compact ? 'justify-center px-2' : 'justify-between'}`}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -201,7 +201,7 @@ export function OrdersPage() {
               {!compact && typeof count === 'number' ? (
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
-                    active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                    active ? 'bg-indigo-500 text-white' : 'bg-white/10 text-zinc-300'
                   }`}
                 >
                   {count}
@@ -212,7 +212,7 @@ export function OrdersPage() {
         })}
       </nav>
 
-      <div className="pt-3 mt-3 border-t border-slate-100 space-y-1">
+      <div className="pt-3 mt-3 border-t border-white/[0.08] space-y-1">
         <button
           type="button"
           onClick={() => {
@@ -220,7 +220,7 @@ export function OrdersPage() {
             navigate({ page: 'account' });
           }}
           title={compact ? 'Wallet & Account' : undefined}
-          className={`w-full min-h-[40px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer ${
+          className={`w-full min-h-[40px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white cursor-pointer ${
             compact ? 'justify-center px-2' : ''
           }`}
         >
@@ -238,7 +238,7 @@ export function OrdersPage() {
             navigate({ page: 'terms' });
           }}
           title={compact ? 'Warranty Policy' : undefined}
-          className={`w-full min-h-[40px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer ${
+          className={`w-full min-h-[40px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white cursor-pointer ${
             compact ? 'justify-center px-2' : ''
           }`}
         >
@@ -255,29 +255,30 @@ export function OrdersPage() {
       {drawerOpen ? (
         <div className="fixed inset-0 z-50 md:hidden animate-fade-in">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
           <aside
             aria-label="Buyer dashboard navigation"
-            className="fixed inset-y-0 left-0 w-72 max-w-[82vw] bg-white border-r border-slate-200 p-4 flex flex-col shadow-xl animate-drawer-in"
+            className="fixed inset-y-0 left-0 w-72 max-w-[82vw] bg-[#0f111a] border-r border-white/10 p-4 flex flex-col shadow-2xl animate-drawer-in"
           >
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.08]">
               {settings.logoUrl ? (
                 <img
                   src={settings.logoUrl}
                   alt={settings.storeName}
+                  referrerPolicy="no-referrer"
                   className="h-6 w-auto max-w-[132px] object-contain"
                 />
               ) : (
-                <span className="font-display text-sm font-bold text-slate-900">Buyer Menu</span>
+                <span className="font-display text-sm font-bold text-white">Buyer Menu</span>
               )}
               <button
                 type="button"
                 aria-label="Close buyer menu"
                 onClick={() => setDrawerOpen(false)}
-                className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-zinc-400 hover:bg-white/[0.08] hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -296,7 +297,7 @@ export function OrdersPage() {
           }`}
         >
           <div
-            className={`flex items-center pb-2.5 mb-2 border-b border-slate-100 ${
+            className={`flex items-center pb-2.5 mb-2 border-b border-white/[0.08] ${
               sidebarCollapsed ? 'justify-center' : 'justify-between px-1'
             }`}
           >
@@ -305,17 +306,18 @@ export function OrdersPage() {
                 <img
                   src={settings.logoUrl}
                   alt={settings.storeName}
+                  referrerPolicy="no-referrer"
                   className="h-6 w-auto max-w-[132px] object-contain"
                 />
               ) : (
-                <span className="font-display text-xs font-bold text-slate-900">Buyer Portal</span>
+                <span className="font-display text-xs font-bold text-white">Buyer Portal</span>
               )
             ) : null}
             <button
               type="button"
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               onClick={() => setSidebarCollapsed((c) => !c)}
-              className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-zinc-400 hover:bg-white/[0.08] hover:text-white cursor-pointer"
             >
               {sidebarCollapsed ? (
                 <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -329,33 +331,33 @@ export function OrdersPage() {
 
         {/* Main Orders Content */}
         <div className="flex-1 min-w-0 w-full space-y-5">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 aria-label="Open orders menu"
                 onClick={() => setDrawerOpen(true)}
-                className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer"
+                className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/12 bg-white/[0.04] text-zinc-200 hover:bg-white/[0.08] shrink-0 cursor-pointer"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </button>
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
-                  <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 truncate">
+                  <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
                     {t.orders.title}
                   </h1>
-                  <span className="hidden sm:inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 px-2.5 py-0.5">
+                  <span className="hidden sm:inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 px-2.5 py-0.5">
                     <LiveStatusDot label={locale === 'bn' ? 'লাইভ সাপোর্ট' : 'Warranty Active'} />
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 truncate">{t.orders.subtitle}</p>
+                <p className="text-xs sm:text-sm text-zinc-400 truncate">{t.orders.subtitle}</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => void loadOrders()}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-xs font-semibold text-slate-700 whitespace-nowrap shrink-0 cursor-pointer transition-all"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.09] active:scale-[0.98] text-xs font-semibold text-zinc-200 whitespace-nowrap shrink-0 cursor-pointer transition-all"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               {locale === 'bn' ? 'রিফ্রেশ' : 'Refresh'}
@@ -369,7 +371,7 @@ export function OrdersPage() {
               className="pd-card p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
             >
               <div className="sm:col-span-4 space-y-1">
-                <label htmlFor="lookup-num" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="lookup-num" className="block text-xs font-medium text-zinc-400">
                   Order number
                 </label>
                 <input
@@ -379,11 +381,11 @@ export function OrdersPage() {
                   value={lookupNumber}
                   onChange={(e) => setLookupNumber(e.target.value.toUpperCase())}
                   placeholder="PD-481920"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="pd-input min-h-[40px] px-3 py-2 font-mono text-sm"
                 />
               </div>
               <div className="sm:col-span-5 space-y-1">
-                <label htmlFor="lookup-email" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="lookup-email" className="block text-xs font-medium text-zinc-400">
                   Receipt email
                 </label>
                 <input
@@ -393,24 +395,24 @@ export function OrdersPage() {
                   value={lookupEmail}
                   onChange={(e) => setLookupEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="pd-input min-h-[40px] px-3 py-2 text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={lookupLoading}
-                className="sm:col-span-3 min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap transition-all"
+                className="sm:col-span-3 min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap transition-all"
               >
                 {lookupLoading ? 'Checking...' : 'Track order'}
               </button>
               {lookupError ? (
-                <p className="sm:col-span-12 text-xs text-rose-700 font-medium">{lookupError}</p>
+                <p className="sm:col-span-12 text-xs text-rose-300 font-medium">{lookupError}</p>
               ) : (
-                <p className="sm:col-span-12 text-xs text-slate-500">
-                  Sample lookup: <span className="font-mono text-slate-700">PD-481920</span> with{' '}
-                  <span className="font-mono text-slate-700">tanvir.h@example.com</span> or{' '}
-                  <span className="font-mono text-slate-700">PD-482805</span> with{' '}
-                  <span className="font-mono text-slate-700">nusrat.jahan@example.com</span>.
+                <p className="sm:col-span-12 text-xs text-zinc-500">
+                  Sample lookup: <span className="font-mono text-zinc-300">PD-481920</span> with{' '}
+                  <span className="font-mono text-zinc-300">tanvir.h@example.com</span> or{' '}
+                  <span className="font-mono text-zinc-300">PD-482805</span> with{' '}
+                  <span className="font-mono text-zinc-300">nusrat.jahan@example.com</span>.
                 </p>
               )}
             </form>
@@ -420,18 +422,16 @@ export function OrdersPage() {
           {section === 'track' ? null : loading ? (
             <div className="space-y-4">
               {[1, 2].map((n) => (
-                <div key={n} className="h-36 rounded-2xl bg-slate-200 animate-pulse" />
+                <div key={n} className="h-36 rounded-2xl pd-skeleton border border-white/10" />
               ))}
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="pd-card px-6 py-12 text-center space-y-3">
-              <div className="mx-auto h-12 w-12 rounded-2xl bg-indigo-50 text-indigo-600 ring-8 ring-indigo-50/60 flex items-center justify-center">
+              <div className="mx-auto h-12 w-12 rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/25 flex items-center justify-center">
                 <Package className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="font-display text-base font-bold text-slate-900">
-                No matching orders
-              </h2>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
+              <h2 className="font-display text-base font-bold text-white">No matching orders</h2>
+              <p className="text-sm text-zinc-400 max-w-md mx-auto">
                 {buyerUser
                   ? 'Orders matching this view will appear here automatically.'
                   : 'Place an order, sign in from Account, or use Track Order above to view credentials and renewal dates.'}
@@ -440,7 +440,7 @@ export function OrdersPage() {
                 <button
                   type="button"
                   onClick={() => navigate({ page: 'home' })}
-                  className="min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
                 >
                   Browse catalog
                 </button>
@@ -448,7 +448,7 @@ export function OrdersPage() {
                   <button
                     type="button"
                     onClick={() => navigate({ page: 'account' })}
-                    className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer"
+                    className="min-h-[42px] px-4 py-2 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 text-xs font-semibold cursor-pointer"
                   >
                     Sign in
                   </button>
@@ -469,34 +469,44 @@ export function OrdersPage() {
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                            <span className="font-mono font-bold text-slate-800 tabular-nums">
+                            <span className="font-mono font-bold text-white tabular-nums">
                               {order.orderNumber}
                             </span>
                             <CopyButton text={order.orderNumber} label="Order ID" compact />
-                            <span className="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-[11px] font-semibold">
+                            <span className="rounded-full bg-white/[0.06] text-zinc-300 ring-1 ring-white/10 px-2 py-0.5 text-[11px] font-semibold">
                               {paymentMethodLabel(order.paymentMethod)}
                             </span>
-                            <span className="rounded-full bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/80 px-2 py-0.5 text-[11px] font-semibold">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${
+                                order.fulfillmentStatus === 'active'
+                                  ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
+                                  : order.fulfillmentStatus === 'pending_invite' ||
+                                    order.fulfillmentStatus === 'awaiting_payment'
+                                  ? 'bg-amber-500/15 text-amber-300 ring-amber-500/30'
+                                  : 'bg-indigo-500/15 text-indigo-300 ring-indigo-500/30'
+                              }`}
+                            >
                               {fulfillmentStatusLabel(order.fulfillmentStatus)}
                             </span>
-                            <span className="text-slate-500">
+                            <span className="text-zinc-400">
                               {paymentStatusLabel(order.paymentStatus)}
                             </span>
                           </div>
-                          <h2 className="font-display text-base sm:text-lg font-bold text-slate-900">
+                          <h2 className="font-display text-base sm:text-lg font-bold text-white">
                             {order.productName}
                           </h2>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 tabular-nums">
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400 tabular-nums">
                             <span>
-                              {order.planLabel} · <strong className="text-slate-900">{formatBdt(order.amountBdt)}</strong>
+                              {order.planLabel} ·{' '}
+                              <strong className="text-white">{formatBdt(order.amountBdt)}</strong>
                             </span>
                             {order.couponCode && order.discountBdt ? (
-                              <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">
+                              <span className="rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25 px-2 py-0.5 text-[10px] font-semibold">
                                 {order.couponCode} (-{formatBdt(order.discountBdt)})
                               </span>
                             ) : null}
                             {order.trxId ? (
-                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-500">
+                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500">
                                 Ref {order.trxId}
                               </span>
                             ) : null}
@@ -507,15 +517,15 @@ export function OrdersPage() {
                           <p
                             className={`text-xs font-semibold ${
                               expiry.tone === 'expired'
-                                ? 'text-rose-700'
+                                ? 'text-rose-400'
                                 : expiry.tone === 'warning'
-                                ? 'text-amber-700'
-                                : 'text-emerald-700'
+                                ? 'text-amber-400'
+                                : 'text-emerald-400'
                             }`}
                           >
                             {expiry.label}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-zinc-500">
                             Renews {formatDateShort(order.expiresAt)}
                           </p>
                         </div>
@@ -523,12 +533,12 @@ export function OrdersPage() {
 
                       {/* Delivery payload */}
                       {order.deliveryType === 'instant_stock' && order.deliveredSecret ? (
-                        <div className="rounded-xl bg-slate-50 border border-slate-200/90 p-3.5 space-y-2.5">
+                        <div className="rounded-xl bg-[#0f111a] border border-white/10 p-3.5 space-y-2.5">
                           {order.deliveredEmail ? (
                             <div className="flex items-center justify-between gap-3">
                               <div className="min-w-0">
-                                <p className="text-[11px] font-medium text-slate-500">Account email</p>
-                                <p className="font-mono text-xs text-slate-900 truncate">
+                                <p className="text-[11px] font-medium text-zinc-500">Account email</p>
+                                <p className="font-mono text-xs text-zinc-100 truncate">
                                   {order.deliveredEmail}
                                 </p>
                               </div>
@@ -538,10 +548,10 @@ export function OrdersPage() {
 
                           <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
-                              <p className="text-[11px] font-medium text-slate-500">
+                              <p className="text-[11px] font-medium text-zinc-500">
                                 {order.deliveredEmail ? 'Password / PIN' : 'License key'}
                               </p>
-                              <p className="font-mono text-xs text-slate-900 break-all">
+                              <p className="font-mono text-xs text-zinc-100 break-all">
                                 {isRevealed ? order.deliveredSecret : maskSecret(order.deliveredSecret)}
                               </p>
                             </div>
@@ -555,7 +565,7 @@ export function OrdersPage() {
                                     [order.id]: !prev[order.id],
                                   }))
                                 }
-                                className="inline-flex items-center justify-center min-h-[30px] min-w-[32px] rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                className="inline-flex items-center justify-center min-h-[30px] min-w-[32px] rounded-lg border border-white/12 bg-white/[0.05] text-zinc-300 hover:bg-white/[0.1] hover:text-white cursor-pointer"
                               >
                                 {isRevealed ? (
                                   <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -563,27 +573,23 @@ export function OrdersPage() {
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                 )}
                               </button>
-                              <CopyButton
-                                text={order.deliveredSecret}
-                                label="Credential"
-                                compact
-                              />
+                              <CopyButton text={order.deliveredSecret} label="Credential" compact />
                             </div>
                           </div>
 
                           {order.deliveredNotes ? (
-                            <p className="text-xs text-slate-500">{order.deliveredNotes}</p>
+                            <p className="text-xs text-zinc-400">{order.deliveredNotes}</p>
                           ) : null}
                         </div>
                       ) : order.deliveryType === 'invite_slot' ? (
-                        <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div className="rounded-xl bg-[#0f111a] border border-white/10 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                           <div>
-                            <span className="text-slate-500">Invite email: </span>
-                            <span className="font-mono text-slate-900">
+                            <span className="text-zinc-400">Invite email: </span>
+                            <span className="font-mono text-zinc-100">
                               {order.inviteEmail || order.buyerEmail}
                             </span>
                           </div>
-                          <span className="font-semibold text-indigo-700">
+                          <span className="font-semibold text-indigo-300">
                             {order.fulfillmentStatus === 'active'
                               ? 'Invite confirmed · Active'
                               : order.paymentStatus === 'paid'
@@ -598,18 +604,16 @@ export function OrdersPage() {
                         <div
                           className={`rounded-xl border px-3.5 py-2.5 text-xs space-y-1 ${
                             latestClaim.status === 'replaced' || latestClaim.status === 'resolved'
-                              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200'
                               : latestClaim.status === 'declined'
-                              ? 'bg-rose-50 border-rose-200 text-rose-900'
-                              : 'bg-amber-50 border-amber-200 text-amber-900'
+                              ? 'bg-rose-500/10 border-rose-500/25 text-rose-200'
+                              : 'bg-amber-500/10 border-amber-500/25 text-amber-200'
                           }`}
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span className="font-bold capitalize">
-                              Warranty {latestClaim.status}
-                            </span>
-                            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold">
+                            <span className="font-bold capitalize">Warranty {latestClaim.status}</span>
+                            <span className="rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-semibold">
                               {warrantyIssueLabel(latestClaim.issueType, locale)}
                             </span>
                           </div>
@@ -620,11 +624,11 @@ export function OrdersPage() {
                         </div>
                       ) : null}
 
-                      {/* Structured Self-Service Claim Warranty Form */}
+                      {/* Claim Warranty Form */}
                       {claimOrderId === order.id ? (
-                        <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
+                        <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/10 p-4 space-y-3">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-slate-900">
+                            <span className="text-xs font-bold text-white">
                               {t.orders.pickIssue}
                             </span>
                             <button
@@ -633,7 +637,7 @@ export function OrdersPage() {
                                 setClaimOrderId(null);
                                 setClaimError(null);
                               }}
-                              className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                              className="text-zinc-400 hover:text-white cursor-pointer"
                               aria-label="Close warranty claim form"
                             >
                               <X className="h-4 w-4" aria-hidden="true" />
@@ -650,8 +654,8 @@ export function OrdersPage() {
                                   onClick={() => setClaimIssueType(issue.id)}
                                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
                                     active
-                                      ? 'bg-indigo-600 text-white shadow-2xs'
-                                      : 'bg-white border border-slate-200 text-slate-700 hover:border-indigo-300'
+                                      ? 'bg-indigo-600 text-white shadow-sm'
+                                      : 'bg-[#0f111a] border border-white/12 text-zinc-300 hover:border-indigo-400/40'
                                   }`}
                                 >
                                   {locale === 'bn' ? issue.bn : issue.en}
@@ -663,7 +667,7 @@ export function OrdersPage() {
                           <div className="space-y-1">
                             <label
                               htmlFor={`claim-${order.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-300"
                             >
                               {t.orders.shortNote}
                             </label>
@@ -677,12 +681,12 @@ export function OrdersPage() {
                                   ? 'যেমন: ইনবক্স ও স্প্যাম চেক করেছি, ইনভাইট পাইনি'
                                   : 'e.g. Checked inbox & spam, invite not received yet'
                               }
-                              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              className="pd-input min-h-[40px] px-3 py-2 text-sm"
                             />
                           </div>
 
                           {claimError ? (
-                            <p className="text-xs font-medium text-rose-700">{claimError}</p>
+                            <p className="text-xs font-medium text-rose-300">{claimError}</p>
                           ) : null}
 
                           <div className="flex gap-2">
@@ -693,7 +697,7 @@ export function OrdersPage() {
                                 (claimIssueType === 'other' && claimReason.trim().length < 4)
                               }
                               onClick={() => void handleSubmitClaim(order)}
-                              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+                              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/40 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
                             >
                               {claimBusy ? '...' : t.orders.submitClaim}
                             </button>
@@ -703,7 +707,7 @@ export function OrdersPage() {
                                 setClaimOrderId(null);
                                 setClaimError(null);
                               }}
-                              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 cursor-pointer"
+                              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-white/12 bg-white/[0.04] text-xs font-medium text-zinc-300 hover:bg-white/[0.08] cursor-pointer"
                             >
                               {locale === 'bn' ? 'বাতিল' : 'Cancel'}
                             </button>
@@ -711,8 +715,8 @@ export function OrdersPage() {
                         </div>
                       ) : null}
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                        <span className="text-xs text-slate-500 tabular-nums">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.08]">
+                        <span className="text-xs text-zinc-500 tabular-nums">
                           Warranty until {formatDateShort(order.warrantyUntil)}
                         </span>
                         <div className="flex items-center gap-2">
@@ -729,9 +733,9 @@ export function OrdersPage() {
                               setClaimReason('');
                               setClaimError(null);
                             }}
-                            className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 active:scale-[0.98] text-xs font-semibold text-slate-700 cursor-pointer disabled:cursor-not-allowed transition-all"
+                            className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-45 active:scale-[0.98] text-xs font-semibold text-zinc-200 cursor-pointer disabled:cursor-not-allowed transition-all"
                           >
-                            <ShieldAlert className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                            <ShieldAlert className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                             {openClaim ? t.orders.claimOpen : t.orders.claimWarranty}
                           </button>
                           <button
@@ -739,7 +743,7 @@ export function OrdersPage() {
                             onClick={() =>
                               navigate({ page: 'pay', planId: order.planId, renewOrderId: order.id })
                             }
-                            className="min-h-[38px] px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold shadow-xs shadow-indigo-600/20 cursor-pointer whitespace-nowrap transition-all"
+                            className="min-h-[38px] px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold shadow-md shadow-indigo-600/20 cursor-pointer whitespace-nowrap transition-all"
                           >
                             {t.orders.renewAgain}
                           </button>

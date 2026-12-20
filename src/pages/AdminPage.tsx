@@ -228,6 +228,19 @@ export function AdminPage() {
     },
   ];
 
+  const txnStatusTone = (status: string) => {
+    if (status === 'paid' || status === 'approved' || status === 'completed') {
+      return 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30';
+    }
+    if (status === 'pending') {
+      return 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30';
+    }
+    if (status === 'failed' || status === 'rejected') {
+      return 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30';
+    }
+    return 'bg-white/10 text-zinc-300 ring-1 ring-white/10';
+  };
+
   const renderSidebarLinks = (compact: boolean) => (
     <div className="flex flex-col h-full">
       <nav aria-label="Admin workspace navigation" className="space-y-1 flex-1">
@@ -244,8 +257,8 @@ export function AdminPage() {
               title={compact ? label : undefined}
               className={`w-full min-h-[42px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                 active
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30'
+                  : 'text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100'
               } ${compact ? 'justify-center px-2' : 'justify-between'}`}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -256,10 +269,10 @@ export function AdminPage() {
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
                     active
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-indigo-500 text-white'
                       : alert
-                      ? 'bg-rose-100 text-rose-700'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/30'
+                      : 'bg-white/[0.08] text-zinc-300'
                   }`}
                 >
                   {badge}
@@ -270,7 +283,7 @@ export function AdminPage() {
         })}
       </nav>
 
-      <div className="pt-3 mt-3 border-t border-slate-100 space-y-1">
+      <div className="pt-3 mt-3 border-t border-white/10 space-y-1">
         <button
           type="button"
           onClick={() => {
@@ -279,7 +292,7 @@ export function AdminPage() {
             showNotice('Admin session locked');
           }}
           title={compact ? 'Lock Admin' : undefined}
-          className={`w-full min-h-[40px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer ${
+          className={`w-full min-h-[40px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors cursor-pointer ${
             compact ? 'justify-center px-2' : ''
           }`}
         >
@@ -291,20 +304,20 @@ export function AdminPage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-10">
       {/* Mobile Slide-Over Drawer */}
       {drawerOpen ? (
         <div className="fixed inset-0 z-50 md:hidden animate-fade-in">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
           <aside
             aria-label="Admin drawer navigation"
-            className="fixed inset-y-0 left-0 w-72 max-w-[82vw] bg-white border-r border-slate-200 p-4 flex flex-col shadow-xl animate-drawer-in"
+            className="fixed inset-y-0 left-0 w-72 max-w-[82vw] bg-[#0f111a] border-r border-white/10 p-4 flex flex-col shadow-2xl animate-drawer-in"
           >
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
               {settings.logoUrl ? (
                 <img
                   src={settings.logoUrl}
@@ -312,13 +325,13 @@ export function AdminPage() {
                   className="h-6 w-auto max-w-[132px] object-contain"
                 />
               ) : (
-                <span className="font-display text-sm font-bold text-slate-900">Admin Console</span>
+                <span className="font-display text-sm font-bold text-zinc-100">Admin Console</span>
               )}
               <button
                 type="button"
                 aria-label="Close admin menu"
                 onClick={() => setDrawerOpen(false)}
-                className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-zinc-100 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -337,7 +350,7 @@ export function AdminPage() {
           }`}
         >
           <div
-            className={`flex items-center pb-2.5 mb-2 border-b border-slate-100 ${
+            className={`flex items-center pb-2.5 mb-2 border-b border-white/10 ${
               sidebarCollapsed ? 'justify-center' : 'justify-between px-1'
             }`}
           >
@@ -349,14 +362,14 @@ export function AdminPage() {
                   className="h-6 w-auto max-w-[132px] object-contain"
                 />
               ) : (
-                <span className="font-display text-xs font-bold text-slate-900">Admin Console</span>
+                <span className="font-display text-xs font-bold text-zinc-100">Admin Console</span>
               )
             ) : null}
             <button
               type="button"
               aria-label={sidebarCollapsed ? 'Expand admin sidebar' : 'Collapse admin sidebar'}
               onClick={() => setSidebarCollapsed((c) => !c)}
-              className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-zinc-100 cursor-pointer"
             >
               {sidebarCollapsed ? (
                 <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -370,26 +383,26 @@ export function AdminPage() {
 
         {/* Main Admin Viewport */}
         <div className="flex-1 min-w-0 w-full space-y-5">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 aria-label="Open admin menu"
                 onClick={() => setDrawerOpen(true)}
-                className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer"
+                className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 bg-white/[0.04] text-zinc-200 hover:bg-white/[0.08] shrink-0 cursor-pointer"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </button>
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
-                  <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 truncate">
+                  <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
                     Admin Control Workspace
                   </h1>
-                  <span className="hidden sm:inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 px-2.5 py-0.5">
+                  <span className="hidden sm:inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 px-2.5 py-0.5">
                     <LiveStatusDot label="Live" />
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 truncate">
+                <p className="text-xs sm:text-sm text-zinc-400 truncate">
                   Manage orders, warranty claims, stock vault, promos, and TakaPulse payments.
                 </p>
               </div>
@@ -398,7 +411,7 @@ export function AdminPage() {
             <button
               type="button"
               onClick={() => void loadAll()}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-xs font-semibold text-slate-700 whitespace-nowrap shrink-0 cursor-pointer transition-all"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] active:scale-[0.98] text-xs font-semibold text-zinc-200 whitespace-nowrap shrink-0 cursor-pointer transition-all"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               Refresh
@@ -416,42 +429,42 @@ export function AdminPage() {
                   label: 'Verified revenue',
                   value: overview.totalRevenueBdt,
                   prefix: '৳',
-                  tone: 'text-slate-900',
+                  tone: 'text-white',
                   onClick: () => setTab('orders'),
                 },
                 {
                   label: 'Pending payments',
                   value: overview.pendingPaymentsCount,
                   prefix: '',
-                  tone: overview.pendingPaymentsCount > 0 ? 'text-amber-700' : 'text-slate-900',
+                  tone: overview.pendingPaymentsCount > 0 ? 'text-amber-300' : 'text-white',
                   onClick: () => setTab('orders'),
                 },
                 {
                   label: 'Pending invites',
                   value: overview.pendingInvitesCount,
                   prefix: '',
-                  tone: overview.pendingInvitesCount > 0 ? 'text-indigo-700' : 'text-slate-900',
+                  tone: overview.pendingInvitesCount > 0 ? 'text-indigo-300' : 'text-white',
                   onClick: () => setTab('orders'),
                 },
                 {
                   label: 'Active plans',
                   value: overview.activeOrdersCount,
                   prefix: '',
-                  tone: 'text-emerald-700',
+                  tone: 'text-emerald-300',
                   onClick: () => setTab('orders'),
                 },
                 {
                   label: 'Vault stock',
                   value: overview.availableStockCount,
                   prefix: '',
-                  tone: 'text-slate-900',
+                  tone: 'text-white',
                   onClick: () => setTab('stock'),
                 },
                 {
                   label: 'Open warranties',
                   value: overview.openWarrantiesCount,
                   prefix: '',
-                  tone: overview.openWarrantiesCount > 0 ? 'text-rose-700' : 'text-slate-900',
+                  tone: overview.openWarrantiesCount > 0 ? 'text-rose-300' : 'text-white',
                   onClick: () => setTab('warranties'),
                 },
               ].map((stat) => (
@@ -461,11 +474,17 @@ export function AdminPage() {
                   onClick={stat.onClick}
                   className="pd-card pd-card-hover px-3.5 py-3 text-left space-y-1 cursor-pointer"
                 >
-                  <p className="text-[11px] font-medium text-slate-500 truncate">{stat.label}</p>
+                  <p className="text-[11px] font-medium text-zinc-400 truncate">{stat.label}</p>
                   <p className={`font-mono text-lg sm:text-xl font-bold tabular-nums ${stat.tone}`}>
                     <AnimatedCounter value={stat.value} prefix={stat.prefix} />
                   </p>
                 </button>
+              ))}
+            </div>
+          ) : loading && !overview ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="pd-skeleton rounded-2xl h-[74px] border border-white/5" />
               ))}
             </div>
           ) : null}
@@ -501,21 +520,22 @@ export function AdminPage() {
               {/* Admin-only TakaPulse Gateway Diagnostic Box */}
               <div className="pd-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <h2 className="font-display text-sm font-bold text-slate-900">
+                  <h2 className="font-display text-sm font-bold text-white">
                     Central TakaPulse Payment Gateway
                   </h2>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-zinc-400">
                     Checkout posts directly to{' '}
-                    <span className="font-mono text-slate-800">POST /api/v1/payment/create</span>{' '}
-                    using server-side <span className="font-mono">PAYMENT_GATEWAY_URL</span> and{' '}
-                    <span className="font-mono">PAYMENT_GATEWAY_API_KEY</span>.
+                    <span className="font-mono text-zinc-200">POST /api/v1/payment/create</span>{' '}
+                    using server-side{' '}
+                    <span className="font-mono text-indigo-300">PAYMENT_GATEWAY_URL</span> and{' '}
+                    <span className="font-mono text-indigo-300">PAYMENT_GATEWAY_API_KEY</span>.
                   </p>
                 </div>
                 <span
                   className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap self-start sm:self-center ${
                     settingsForm?.takapulseConfigured
-                      ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                      : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
+                      ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
+                      : 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30'
                   }`}
                 >
                   {settingsForm?.takapulseConfigured ? 'Connected' : 'Env secrets pending'}
@@ -526,79 +546,79 @@ export function AdminPage() {
               <section className="pd-card p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Tag className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-                    <h2 className="font-display text-base font-bold text-slate-900">
+                    <Tag className="h-4 w-4 text-indigo-400" aria-hidden="true" />
+                    <h2 className="font-display text-base font-bold text-white">
                       Promo Codes &amp; Coupons
                     </h2>
                   </div>
-                  <span className="text-xs text-slate-500">{coupons.length} codes</span>
+                  <span className="text-xs text-zinc-400">{coupons.length} codes</span>
                 </div>
 
                 <form
                   onSubmit={handleCreateCoupon}
-                  className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end bg-slate-50 border border-slate-200 rounded-xl p-3.5"
+                  className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end bg-white/[0.02] border border-white/10 rounded-xl p-3.5"
                 >
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-medium text-slate-600">Code</label>
+                    <label className="block text-[11px] font-medium text-zinc-400">Code</label>
                     <input
                       type="text"
                       required
                       value={newCode}
                       onChange={(e) => setNewCode(e.target.value.toUpperCase())}
                       placeholder="EID20"
-                      className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs"
+                      className="pd-input min-h-[38px] px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-medium text-slate-600">Type</label>
+                    <label className="block text-[11px] font-medium text-zinc-400">Type</label>
                     <select
                       value={newDiscountType}
                       onChange={(e) => setNewDiscountType(e.target.value as 'percent' | 'flat')}
-                      className="w-full min-h-[38px] px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="pd-input min-h-[38px] px-2 py-1.5 text-xs"
                     >
                       <option value="percent">% Percent</option>
                       <option value="flat">৳ Flat BDT</option>
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-medium text-slate-600">Value</label>
+                    <label className="block text-[11px] font-medium text-zinc-400">Value</label>
                     <input
                       type="number"
                       min={1}
                       required
                       value={newDiscountValue}
                       onChange={(e) => setNewDiscountValue(e.target.value)}
-                      className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs"
+                      className="pd-input min-h-[38px] px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-medium text-slate-600">Min (৳)</label>
+                    <label className="block text-[11px] font-medium text-zinc-400">Min (৳)</label>
                     <input
                       type="number"
                       min={0}
                       value={newMinOrder}
                       onChange={(e) => setNewMinOrder(e.target.value)}
-                      className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs"
+                      className="pd-input min-h-[38px] px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-medium text-slate-600">Expires</label>
+                    <label className="block text-[11px] font-medium text-zinc-400">Expires</label>
                     <input
                       type="date"
                       value={newExpires}
                       onChange={(e) => setNewExpires(e.target.value)}
-                      className="w-full min-h-[38px] px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="pd-input min-h-[38px] px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer whitespace-nowrap transition-all"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add Code
                   </button>
                   {couponError ? (
-                    <p className="col-span-full text-xs text-rose-700 font-medium">{couponError}</p>
+                    <p className="col-span-full text-xs text-rose-400 font-medium">{couponError}</p>
                   ) : null}
                 </form>
 
@@ -606,27 +626,29 @@ export function AdminPage() {
                   {coupons.map((c) => (
                     <div
                       key={c.id}
-                      className="rounded-xl border border-slate-200 bg-white p-3 flex flex-col justify-between gap-2"
+                      className="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex flex-col justify-between gap-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-bold text-indigo-700">{c.code}</span>
+                        <span className="font-mono text-xs font-bold text-indigo-300">{c.code}</span>
                         <CopyButton text={c.code} label="Promo code" compact />
                       </div>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-zinc-400">
                         {c.discountType === 'percent'
                           ? `${c.discountValue}% off`
                           : `${formatBdt(c.discountValue)} off`}{' '}
                         · Min {formatBdt(c.minOrderBdt)} · Used {c.usedCount}
                       </p>
-                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
-                        <span className="text-slate-400">
+                      <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-white/10">
+                        <span className="text-zinc-500">
                           {c.expiresAt ? `Exp ${formatDateShort(c.expiresAt)}` : 'No expiry'}
                         </span>
                         <button
                           type="button"
                           onClick={() => void handleToggleCoupon(c)}
-                          className={`font-semibold cursor-pointer ${
-                            c.active ? 'text-emerald-700' : 'text-slate-400'
+                          className={`font-semibold cursor-pointer rounded-full px-2 py-0.5 ${
+                            c.active
+                              ? 'bg-emerald-500/15 text-emerald-300'
+                              : 'bg-white/10 text-zinc-400'
                           }`}
                         >
                           {c.active ? 'Active' : 'Paused'}
@@ -639,22 +661,22 @@ export function AdminPage() {
 
               {/* Restock Alerts Waitlist */}
               <section className="pd-card overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Bell className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                    <h3 className="font-display text-sm font-bold text-slate-900">
+                    <Bell className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                    <h3 className="font-display text-sm font-bold text-white">
                       Restock Alert Subscribers ({stockAlerts.length})
                     </h3>
                   </div>
                 </div>
                 {stockAlerts.length === 0 ? (
-                  <p className="px-5 py-6 text-xs text-slate-500 text-center">
+                  <p className="px-5 py-6 text-xs text-zinc-500 text-center">
                     No buyers waiting for restock alerts right now.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                      <thead className="bg-white/[0.03] text-zinc-400 border-b border-white/10">
                         <tr>
                           <th className="px-4 py-2.5 font-semibold">Email</th>
                           <th className="px-4 py-2.5 font-semibold">Plan</th>
@@ -662,15 +684,15 @@ export function AdminPage() {
                           <th className="px-4 py-2.5 font-semibold text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-white/[0.06]">
                         {stockAlerts.map((alt) => (
-                          <tr key={alt.id} className="hover:bg-slate-50">
-                            <td className="px-4 py-2.5 font-mono text-slate-800">{alt.email}</td>
-                            <td className="px-4 py-2.5 text-slate-700">
+                          <tr key={alt.id} className="hover:bg-white/[0.03] transition-colors">
+                            <td className="px-4 py-2.5 font-mono text-zinc-200">{alt.email}</td>
+                            <td className="px-4 py-2.5 text-zinc-300">
                               {alt.productName}
                               {alt.planLabel ? ` (${alt.planLabel})` : ''}
                             </td>
-                            <td className="px-4 py-2.5 text-slate-500 tabular-nums">
+                            <td className="px-4 py-2.5 text-zinc-400 tabular-nums">
                               {formatDateShort(alt.createdAt)}
                             </td>
                             <td className="px-4 py-2.5 text-right">
@@ -678,12 +700,14 @@ export function AdminPage() {
                                 <button
                                   type="button"
                                   onClick={() => void handleMarkAlertNotified(alt.id)}
-                                  className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
+                                  className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer transition-colors"
                                 >
                                   Mark Notified
                                 </button>
                               ) : (
-                                <span className="text-emerald-700 font-semibold">Notified</span>
+                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold">
+                                  Notified
+                                </span>
                               )}
                             </td>
                           </tr>
@@ -696,12 +720,12 @@ export function AdminPage() {
 
               {settingsForm ? (
                 <form onSubmit={handleSaveSettings} className="pd-card p-5 space-y-4">
-                  <h2 className="font-display text-base font-bold text-slate-900">
+                  <h2 className="font-display text-base font-bold text-white">
                     Fallback Personal Send Money numbers
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <label htmlFor="set-bkash" className="block text-xs font-medium text-slate-600">
+                      <label htmlFor="set-bkash" className="block text-xs font-medium text-zinc-400">
                         bKash Personal
                       </label>
                       <input
@@ -711,11 +735,11 @@ export function AdminPage() {
                         onChange={(e) =>
                           setSettingsForm({ ...settingsForm, bkashNumber: e.target.value })
                         }
-                        className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm"
+                        className="pd-input min-h-[40px] px-3 py-2 font-mono text-sm"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="set-nagad" className="block text-xs font-medium text-slate-600">
+                      <label htmlFor="set-nagad" className="block text-xs font-medium text-zinc-400">
                         Nagad Personal
                       </label>
                       <input
@@ -725,11 +749,11 @@ export function AdminPage() {
                         onChange={(e) =>
                           setSettingsForm({ ...settingsForm, nagadNumber: e.target.value })
                         }
-                        className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm"
+                        className="pd-input min-h-[40px] px-3 py-2 font-mono text-sm"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="set-rocket" className="block text-xs font-medium text-slate-600">
+                      <label htmlFor="set-rocket" className="block text-xs font-medium text-zinc-400">
                         Rocket Personal
                       </label>
                       <input
@@ -739,13 +763,13 @@ export function AdminPage() {
                         onChange={(e) =>
                           setSettingsForm({ ...settingsForm, rocketNumber: e.target.value })
                         }
-                        className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm"
+                        className="pd-input min-h-[40px] px-3 py-2 font-mono text-sm"
                       />
                     </div>
                   </div>
                   <button
                     type="submit"
-                    className="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
+                    className="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold cursor-pointer transition-all"
                   >
                     Save payment settings
                   </button>
@@ -753,14 +777,14 @@ export function AdminPage() {
               ) : null}
 
               <section className="pd-card overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-200">
-                  <h3 className="font-display text-sm font-bold text-slate-900">
+                <div className="px-5 py-3.5 border-b border-white/10">
+                  <h3 className="font-display text-sm font-bold text-white">
                     Wallet top-ups &amp; transactions
                   </h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <thead className="bg-white/[0.03] text-zinc-400 border-b border-white/10">
                       <tr>
                         <th className="px-4 py-2.5 font-semibold">Date</th>
                         <th className="px-4 py-2.5 font-semibold">Buyer</th>
@@ -770,20 +794,20 @@ export function AdminPage() {
                         <th className="px-4 py-2.5 font-semibold text-right">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-white/[0.06]">
                       {transactions.map((txn) => (
-                        <tr key={txn.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-2.5 text-slate-600 tabular-nums whitespace-nowrap">
+                        <tr key={txn.id} className="hover:bg-white/[0.03] transition-colors">
+                          <td className="px-4 py-2.5 text-zinc-400 tabular-nums whitespace-nowrap">
                             {formatDateShort(txn.createdAt)}
                           </td>
-                          <td className="px-4 py-2.5 text-slate-800">{txn.buyerEmail || '—'}</td>
-                          <td className="px-4 py-2.5 text-slate-700">
+                          <td className="px-4 py-2.5 text-zinc-200">{txn.buyerEmail || '—'}</td>
+                          <td className="px-4 py-2.5 text-zinc-300">
                             {txn.type === 'wallet_topup' ? 'Wallet top-up' : 'Order payment'}
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-slate-700">
+                          <td className="px-4 py-2.5 font-mono text-zinc-300">
                             {paymentMethodLabel(txn.method)} · {txn.trxId || '—'}
                           </td>
-                          <td className="px-4 py-2.5 text-right font-mono font-semibold text-slate-900 tabular-nums">
+                          <td className="px-4 py-2.5 text-right font-mono font-semibold text-white tabular-nums">
                             {formatBdt(txn.amountBdt)}
                           </td>
                           <td className="px-4 py-2.5 text-right">
@@ -791,12 +815,18 @@ export function AdminPage() {
                               <button
                                 type="button"
                                 onClick={() => void handleApproveTopup(txn.id)}
-                                className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer transition-colors"
                               >
                                 Credit wallet
                               </button>
                             ) : (
-                              <span className="capitalize text-slate-600">{txn.status}</span>
+                              <span
+                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${txnStatusTone(
+                                  txn.status
+                                )}`}
+                              >
+                                {txn.status}
+                              </span>
                             )}
                           </td>
                         </tr>

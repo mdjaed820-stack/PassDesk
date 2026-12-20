@@ -1,0 +1,236 @@
+name: Provision & Deploy Storefront
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: 'Target deployment identifier from Master Panel'
+        required: true
+        type: string
+      job_token:
+        description: 'Short-lived single-use deployment job token'
+        required: true
+        type: string
+      callback_url:
+        description: 'Dynamic Master Panel callback base URL (no trailing slash)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    name: Provision D1 & Deploy Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Step 1 — Fetch deploy context & mask credentials
+        id: context
+        env:
+          INPUT_DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+          INPUT_JOB_TOKEN: ${{ inputs.job_token }}
+          INPUT_CALLBACK_URL: ${{ inputs.callback_url }}
+        run: |
+          set -euo pipefail
+
+          CALLBACK_URL="${INPUT_CALLBACK_URL%/}"
+          if [[ ! "$CALLBACK_URL" =~ ^https?:// ]]; then
+            echo "Invalid callback_url: must start with http:// or https://" >&2
+            echo "error_message=Invalid callback_url scheme" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "callback_url=${CALLBACK_URL}" >> "$GITHUB_OUTPUT"
+
+          PAYLOAD="$(jq -n \
+            --arg deployment_id "$INPUT_DEPLOYMENT_ID" \
+            --arg job_token "$INPUT_JOB_TOKEN" \
+            '{deployment_id: $deployment_id, job_token: $job_token}')"
+
+          HTTP_RESPONSE="$(curl -sS -w '\n%{http_code}' -X POST \
+            -H 'Content-Type: application/json' \
+            -H 'Accept: application/json' \
+            -d "$PAYLOAD" \
+            "${CALLBACK_URL}/api/internal/deploy-context")"
+
+          HTTP_CODE="$(echo "$HTTP_RESPONSE" | tail -n1)"
+          RESPONSE_BODY="$(echo "$HTTP_RESPONSE" | sed '$d')"
+
+          if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 300 ]]; then
+            echo "Failed to fetch deploy context (HTTP ${HTTP_CODE})" >&2
+            echo "error_message=deploy-context request failed with HTTP ${HTTP_CODE}" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          CF_API_TOKEN="$(echo "$RESPONSE_BODY" | jq -r '.cf_api_token // empty')"
+          CF_ACCOUNT_ID="$(echo "$RESPONSE_BODY" | jq -r '.cf_account_id // empty')"
+          ADMIN_SETUP_TOKEN="$(echo "$RESPONSE_BODY" | jq -r '.admin_setup_token // empty')"
+          WORKER_NAME="$(echo "$RESPONSE_BODY" | jq -r '.worker_name // empty')"
+          CUSTOM_DOMAIN="$(echo "$RESPONSE_BODY" | jq -r '.custom_domain // empty')"
+          D1_NAME="$(echo "$RESPONSE_BODY" | jq -r '.d1_name // empty')"
+          D1_ID="$(echo "$RESPONSE_BODY" | jq -r '.d1_database_id // empty')"
+          R2_PREFIX="$(echo "$RESPONSE_BODY" | jq -r '.r2_prefix // empty')"
+          MASTER_R2_BUCKET="$(echo "$RESPONSE_BODY" | jq -r '.master_r2_bucket // empty')"
+
+          if [[ -z "$CF_API_TOKEN" || -z "$CF_ACCOUNT_ID" || -z "$WORKER_NAME" || -z "$CUSTOM_DOMAIN" || -z "$D1_NAME" ]]; then
+            echo "Deploy context response is missing required fields." >&2
+            echo "error_message=deploy-context missing required fields" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          # Mask sensitive credentials immediately before exporting to GITHUB_ENV
+          echo "::add-mask::${CF_API_TOKEN}"
+          echo "::add-mask::${CF_ACCOUNT_ID}"
+          if [[ -n "$ADMIN_SETUP_TOKEN" ]]; then
+            echo "::add-mask::${ADMIN_SETUP_TOKEN}"
+          fi
+
+          {
+            echo "CLOUDFLARE_API_TOKEN<<__EOF_CF_TOKEN__"
+            echo "${CF_API_TOKEN}"
+            echo "__EOF_CF_TOKEN__"
+            echo "CLOUDFLARE_ACCOUNT_ID<<__EOF_CF_ACCT__"
+            echo "${CF_ACCOUNT_ID}"
+            echo "__EOF_CF_ACCT__"
+            echo "ADMIN_SETUP_TOKEN<<__EOF_ADMIN_TOK__"
+            echo "${ADMIN_SETUP_TOKEN}"
+            echo "__EOF_ADMIN_TOK__"
+            echo "WORKER_NAME<<__EOF_WORKER__"
+            echo "${WORKER_NAME}"
+            echo "__EOF_WORKER__"
+            echo "CUSTOM_DOMAIN<<__EOF_DOMAIN__"
+            echo "${CUSTOM_DOMAIN}"
+            echo "__EOF_DOMAIN__"
+            echo "D1_NAME<<__EOF_D1_NAME__"
+            echo "${D1_NAME}"
+            echo "__EOF_D1_NAME__"
+            echo "D1_ID<<__EOF_D1_ID__"
+            echo "${D1_ID}"
+            echo "__EOF_D1_ID__"
+            echo "R2_PREFIX<<__EOF_R2_PREFIX__"
+            echo "${R2_PREFIX}"
+            echo "__EOF_R2_PREFIX__"
+            echo "MASTER_R2_BUCKET<<__EOF_R2_BUCKET__"
+            echo "${MASTER_R2_BUCKET}"
+            echo "__EOF_R2_BUCKET__"
+          } >> "$GITHUB_ENV"
+
+          echo "worker_name=${WORKER_NAME}" >> "$GITHUB_OUTPUT"
+          echo "d1_database_id=${D1_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Step 2 — Install dependencies & build
+        id: build
+        run: |
+          set -euo pipefail
+          if [[ -f package-lock.json ]]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+          npm run build
+
+      - name: Step 3 — Ensure D1 database, render wrangler.toml & apply migrations
+        id: d1
+        env:
+          INPUT_DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+        run: |
+          set -euo pipefail
+
+          CURRENT_D1_ID="${D1_ID:-}"
+          if [[ -z "$CURRENT_D1_ID" ]]; then
+            echo "Creating D1 database ${D1_NAME}..."
+            CREATE_OUT="$(npx wrangler d1 create "${D1_NAME}" 2>&1 || true)"
+            CURRENT_D1_ID="$(echo "$CREATE_OUT" | grep -Eo '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}' | head -n1 || true)"
+            if [[ -z "$CURRENT_D1_ID" ]]; then
+              echo "Unable to create D1 database or capture UUID." >&2
+              echo "$CREATE_OUT" >&2
+              exit 1
+            fi
+            echo "D1_ID=${CURRENT_D1_ID}" >> "$GITHUB_ENV"
+          fi
+          echo "d1_database_id=${CURRENT_D1_ID}" >> "$GITHUB_OUTPUT"
+
+          node -e '
+            const fs = require("fs");
+            let tpl = fs.readFileSync("wrangler.template.toml", "utf8");
+            const vars = {
+              __WORKER_NAME__: process.env.WORKER_NAME || "",
+              __CUSTOM_DOMAIN__: process.env.CUSTOM_DOMAIN || "",
+              __D1_NAME__: process.env.D1_NAME || "",
+              __D1_ID__: process.env.EFFECTIVE_D1_ID || "",
+              __DEPLOYMENT_ID__: process.env.INPUT_DEPLOYMENT_ID || "",
+              __R2_PREFIX__: process.env.R2_PREFIX || "",
+              __MASTER_R2_BUCKET__: process.env.MASTER_R2_BUCKET || ""
+            };
+            for (const [k, v] of Object.entries(vars)) {
+              tpl = tpl.split(k).join(String(v).replace(/["\r\n]/g, ""));
+            }
+            fs.writeFileSync("wrangler.toml", tpl, "utf8");
+          ' EFFECTIVE_D1_ID="$CURRENT_D1_ID"
+
+          npx wrangler d1 migrations apply "${D1_NAME}" --remote
+
+      - name: Step 4 — Deploy Cloudflare Worker
+        id: deploy
+        run: |
+          set -euo pipefail
+          npx wrangler deploy
+
+      - name: Step 5 — Report deployment status back to Master Panel
+        if: always()
+        env:
+          INPUT_DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+          INPUT_JOB_TOKEN: ${{ inputs.job_token }}
+          INPUT_CALLBACK_URL: ${{ inputs.callback_url }}
+          JOB_STATUS: ${{ job.status }}
+          STEP_CTX_ERROR: ${{ steps.context.outputs.error_message }}
+          STEP_WORKER_NAME: ${{ steps.context.outputs.worker_name }}
+          STEP_D1_ID: ${{ steps.d1.outputs.d1_database_id || steps.context.outputs.d1_database_id }}
+        run: |
+          set -euo pipefail
+          CALLBACK_URL="${INPUT_CALLBACK_URL%/}"
+          if [[ ! "$CALLBACK_URL" =~ ^https?:// ]]; then
+            echo "Skipping callback: invalid callback_url" >&2
+            exit 0
+          fi
+
+          if [[ "$JOB_STATUS" == "success" ]]; then
+            REPORT_STATUS="live"
+            REPORT_ERROR=""
+          else
+            REPORT_STATUS="failed"
+            REPORT_ERROR="${STEP_CTX_ERROR:-Deployment workflow ended with status: ${JOB_STATUS}}"
+          fi
+
+          PAYLOAD="$(jq -n \
+            --arg deployment_id "$INPUT_DEPLOYMENT_ID" \
+            --arg job_token "$INPUT_JOB_TOKEN" \
+            --arg status "$REPORT_STATUS" \
+            --arg d1_database_id "${STEP_D1_ID:-}" \
+            --arg worker_name "${STEP_WORKER_NAME:-${WORKER_NAME:-}}" \
+            --arg error "$REPORT_ERROR" \
+            '{
+              deployment_id: $deployment_id,
+              job_token: $job_token,
+              status: $status,
+              d1_database_id: $d1_database_id,
+              worker_name: $worker_name,
+              error: (if $error == "" then null else $error end)
+            }')"
+
+          curl -sS -X POST \
+            -H 'Content-Type: application/json' \
+            -H 'Accept: application/json' \
+            -d "$PAYLOAD" \
+            "${CALLBACK_URL}/api/internal/deploy-complete" || true
