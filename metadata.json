@@ -1,0 +1,6 @@
+{
+  "name": "PassDesk",
+  "description": "Mobile-first digital subscription storefront and admin panel for AI plans, OTT slots, SaaS accounts, and license keys with instant BDT checkout via bKash, Nagad, and Rocket.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

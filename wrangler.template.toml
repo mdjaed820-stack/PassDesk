@@ -1,0 +1,33 @@
+# PassDesk — Auto Web Delivery Wrangler Template
+# Replace placeholders during automated multi-domain deployment:
+#   __WORKER_NAME__    -> Cloudflare Worker service name (e.g. passdesk-store-bd)
+#   __D1_NAME__        -> D1 database name (e.g. passdesk-prod-db)
+#   __D1_ID__          -> D1 database UUID returned by `wrangler d1 create`
+#   __CUSTOM_DOMAIN__  -> Target storefront domain (e.g. store.example.com)
+#   __R2_PREFIX__      -> Optional centralized R2 CDN prefix (no bucket created here)
+
+name = "__WORKER_NAME__"
+main = "worker/index.ts"
+compatibility_date = "2025-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+routes = [
+  { pattern = "__CUSTOM_DOMAIN__", custom_domain = true }
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "__D1_NAME__"
+database_id = "__D1_ID__"
+migrations_dir = "migrations"
+
+[vars]
+APP_DOMAIN = "__CUSTOM_DOMAIN__"
+R2_MEDIA_PREFIX = "__R2_PREFIX__"
+PAYMENT_GATEWAY_URL = "__PAYMENT_GATEWAY_URL__"
+CURRENCY_SYMBOL = "৳"
+
+# Store private secrets via `wrangler secret put`:
+#   SESSION_SECRET
+#   ADMIN_PASSCODE
+#   PAYMENT_GATEWAY_API_KEY
