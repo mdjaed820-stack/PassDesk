@@ -441,6 +441,44 @@ function parseSafeSiteUrl(raw: string): string {
   }
 }
 
+function normalizeAndValidateTakaPulseUrl(
+  raw: string
+): { ok: true; url: string } | { ok: false; error: string } {
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return { ok: true, url: '' };
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      ok: false,
+      error: 'Enter a valid TakaPulse App Base URL (e.g., https://pay.yourdomain.com).',
+    };
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return { ok: false, error: 'App Base URL must start with https:// or http://.' };
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host === 'localhost' ||
+    host === '0.0.0.0' ||
+    host === '::1' ||
+    host === '[::1]' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    /^127\./.test(host) ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^169\.254\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+    /^fc00:|^fd[0-9a-f]{2}:|^fe80:/i.test(host)
+  ) {
+    return { ok: false, error: 'Enter a valid public TakaPulse App Base URL.' };
+  }
+  const cleanPath = parsed.pathname.replace(/\/+$/, '');
+  return { ok: true, url: `${parsed.origin}${cleanPath}` };
+}
+
 function isSafeBrandingAssetUrl(raw: string): boolean {
   const clean = (raw || '').trim();
   if (!clean) return true;
@@ -509,6 +547,9 @@ const settings = {
   googleLoginEnabled: false,
   googleClientId: '',
   googleClientSecretEnc: '',
+  takapulseEnabled: '' as '' | '1' | '0',
+  takapulseBaseUrl: '',
+  takapulseBrandKeyEnc: '',
 };
 
 const users: UserRecord[] = [];
@@ -1293,14 +1334,34 @@ async function startServer() {
   app.use('/api/user', noStore);
   app.use('/api/orders', noStore);
   app.use('/api/payments', noStore);
+  app.use('/api/webhooks', noStore);
   app.use('/api/wallet', noStore);
   app.use('/api/warranties', noStore);
   app.use('/api/admin', noStore);
 
-  const isTakaPulseConfigured = () => {
-    const url = (process.env.PAYMENT_GATEWAY_URL || '').trim();
-    const key = (process.env.PAYMENT_GATEWAY_API_KEY || '').trim();
-    return url.length > 0 && key.length > 0;
+  const getEffectiveTakaPulseConfig = async () => {
+    const savedUrl = (settings.takapulseBaseUrl || '').trim().replace(/\/+$/, '');
+    const savedKey = await decryptSecret(settings.takapulseBrandKeyEnc);
+    const envUrl = (process.env.PAYMENT_GATEWAY_URL || '').trim().replace(/\/+$/, '');
+    const envKey = (process.env.PAYMENT_GATEWAY_API_KEY || '').trim();
+    const baseUrl = savedUrl || envUrl;
+    const brandKey = savedKey || envKey;
+    const hasBrandKey = Boolean(savedKey);
+    const enabled =
+      settings.takapulseEnabled === '1'
+        ? true
+        : settings.takapulseEnabled === '0'
+        ? false
+        : Boolean(baseUrl && brandKey);
+    return {
+      enabled,
+      takapulseEnabled: enabled ? ('1' as const) : ('0' as const),
+      savedUrl,
+      baseUrl,
+      brandKey,
+      hasBrandKey,
+      configured: Boolean(enabled && baseUrl && brandKey),
+    };
   };
 
   const getEffectiveGoogleConfig = async () => {
@@ -1318,7 +1379,10 @@ async function startServer() {
   };
 
   const buildPublicSettings = async (req: Request) => {
-    const google = await getEffectiveGoogleConfig();
+    const [google, takaPulse] = await Promise.all([
+      getEffectiveGoogleConfig(),
+      getEffectiveTakaPulseConfig(),
+    ]);
     return {
       storeName: settings.storeName,
       tagline: settings.tagline,
@@ -1332,7 +1396,7 @@ async function startServer() {
       rocketNumber: settings.rocketNumber,
       supportWhatsapp: settings.supportWhatsapp,
       supportEmail: settings.supportEmail,
-      takapulseConfigured: isTakaPulseConfigured(),
+      takapulseConfigured: takaPulse.configured,
       googleLoginEnabled: google.enabled,
       googleClientId: google.clientId,
       googleSecretConfigured: google.secretConfigured,
@@ -1924,29 +1988,32 @@ async function startServer() {
       payableAmountBdt = check.finalAmountBdt;
     }
 
-    const gatewayBase = (process.env.PAYMENT_GATEWAY_URL || '').trim().replace(/\/+$/, '');
-    const gatewayKey = (process.env.PAYMENT_GATEWAY_API_KEY || '').trim();
+    const takaPulse = await getEffectiveTakaPulseConfig();
     const orderId = `ord_${crypto.randomUUID()}`;
     const orderNumber = `PD-${Math.floor(100000 + Math.random() * 899999)}`;
     const nowIso = new Date().toISOString();
 
-    if (!gatewayBase || !gatewayKey) {
+    if (!takaPulse.enabled) {
       res.status(503).json({
         error:
-          'Online TakaPulse checkout is temporarily unavailable. Please pay using bKash, Nagad, Rocket, or Wallet balance below.',
+          'Online TakaPulse checkout is currently disabled. Please pay using bKash, Nagad, Rocket, or Wallet balance below.',
         gatewayConfigured: false,
       });
       return;
     }
 
-    let parsedGateway: URL;
-    try {
-      parsedGateway = new URL(gatewayBase);
-      if (parsedGateway.protocol !== 'https:' && parsedGateway.protocol !== 'http:') {
-        throw new Error('Unsupported protocol');
-      }
-    } catch {
-      res.status(500).json({ error: 'Invalid PAYMENT_GATEWAY_URL configured on the server.' });
+    if (!takaPulse.baseUrl || !takaPulse.brandKey) {
+      res.status(503).json({
+        error:
+          'Online TakaPulse checkout is not configured yet. Set the App Base URL and Brand Key in Admin Settings or pay via bKash, Nagad, Rocket, or Wallet below.',
+        gatewayConfigured: false,
+      });
+      return;
+    }
+
+    const urlCheck = normalizeAndValidateTakaPulseUrl(takaPulse.baseUrl);
+    if (!urlCheck.ok || !urlCheck.url) {
+      res.status(500).json({ error: 'Invalid TakaPulse App Base URL configured on the server.' });
       return;
     }
 
@@ -1954,13 +2021,14 @@ async function startServer() {
 
     let gatewayData: Record<string, unknown> = {};
     try {
-      const endpoint = `${parsedGateway.origin}${parsedGateway.pathname.replace(/\/+$/, '')}/api/v1/payment/create`;
+      const endpoint = `${urlCheck.url}/api/v1/payment/create`;
       const gwRes = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${gatewayKey}`,
-          'X-API-Key': gatewayKey,
+          Authorization: `Bearer ${takaPulse.brandKey}`,
+          'X-API-Key': takaPulse.brandKey,
+          'X-Brand-Key': takaPulse.brandKey,
         },
         body: JSON.stringify({
           order_id: orderId,
@@ -1973,7 +2041,7 @@ async function startServer() {
           product_name: bundle ? bundle.name : `${product.name} (${plan.label})`,
           success_url: `${appOrigin}/orders?order=${encodeURIComponent(orderNumber)}`,
           cancel_url: `${appOrigin}/pay?plan=${encodeURIComponent(plan.id)}`,
-          webhook_url: `${appOrigin}/api/payments/takapulse/webhook`,
+          webhook_url: `${appOrigin}/api/webhooks/takapulse`,
           metadata: {
             plan_id: plan.id,
             bundle_id: bundle?.id || null,
@@ -1982,6 +2050,7 @@ async function startServer() {
             invite_email: inviteEmail,
           },
         }),
+        signal: AbortSignal.timeout(10000),
       });
       gatewayData = (await gwRes.json().catch(() => ({}))) as Record<string, unknown>;
       if (!gwRes.ok) {
@@ -2079,19 +2148,22 @@ async function startServer() {
     });
   });
 
-  // TakaPulse Webhook callback (authenticated via PAYMENT_GATEWAY_API_KEY)
-  app.post('/api/payments/takapulse/webhook', (req, res) => {
-    const expectedKey = (process.env.PAYMENT_GATEWAY_API_KEY || '').trim();
+  // TakaPulse Webhook callback (reads takapulse_brand_key dynamically, env fallback if empty)
+  const handleTakaPulseWebhook = async (req: Request, res: Response) => {
+    const takaPulse = await getEffectiveTakaPulseConfig();
+    const expectedKey = takaPulse.brandKey;
     if (!expectedKey) {
-      res.status(503).json({ error: 'Gateway webhook not configured.' });
+      res.status(503).json({ error: 'TakaPulse webhook Brand Key is not configured.' });
       return;
     }
     const provided =
+      String(req.headers['x-brand-key'] || '').trim() ||
       String(req.headers['x-api-key'] || '').trim() ||
+      String(req.headers['api-key'] || '').trim() ||
       String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
     const a = Buffer.from(provided, 'utf8');
     const b = Buffer.from(expectedKey, 'utf8');
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    if (a.length === 0 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
       res.status(401).json({ error: 'Unauthorized webhook request.' });
       return;
     }
@@ -2144,7 +2216,10 @@ async function startServer() {
     }
 
     res.json({ ok: true, orderNumber: order.orderNumber, paymentStatus: order.paymentStatus });
-  });
+  };
+
+  app.post('/api/webhooks/takapulse', handleTakaPulseWebhook);
+  app.post('/api/payments/takapulse/webhook', handleTakaPulseWebhook);
 
   // Wallet Top-up & Buyer Transactions
   app.get('/api/user/transactions', requireBuyerOrAdmin, (req: AuthedRequest, res) => {
@@ -2912,6 +2987,72 @@ async function startServer() {
       settings.faviconUrl = finalUrl;
     }
     res.json({ target, url: finalUrl });
+  });
+
+  app.get('/api/admin/payment-settings', requireAdmin, async (req, res) => {
+    const takaPulse = await getEffectiveTakaPulseConfig();
+    res.json({
+      takapulse_enabled: takaPulse.takapulseEnabled,
+      takapulse_base_url: takaPulse.savedUrl,
+      has_brand_key: takaPulse.hasBrandKey,
+      env_fallback_active: Boolean(
+        !takaPulse.savedUrl && !takaPulse.hasBrandKey && takaPulse.baseUrl && takaPulse.brandKey
+      ),
+      webhook_url: `${resolveRequestOrigin(req)}/api/webhooks/takapulse`,
+    });
+  });
+
+  app.post('/api/admin/payment-settings', requireAdmin, async (req, res) => {
+    const rawEnabled = req.body?.takapulse_enabled;
+    const enabledStr: '1' | '0' =
+      rawEnabled === '1' || rawEnabled === true || rawEnabled === 1 ? '1' : '0';
+
+    const rawBaseUrl =
+      typeof req.body?.takapulse_base_url === 'string' ? req.body.takapulse_base_url : '';
+    const urlCheck = normalizeAndValidateTakaPulseUrl(rawBaseUrl);
+    if (!urlCheck.ok) {
+      res.status(400).json({ error: urlCheck.error });
+      return;
+    }
+
+    const newBrandKey =
+      typeof req.body?.takapulse_brand_key === 'string' ? req.body.takapulse_brand_key.trim() : '';
+
+    const currentConfig = await getEffectiveTakaPulseConfig();
+    const effectiveUrl = urlCheck.url || (process.env.PAYMENT_GATEWAY_URL || '').trim();
+    const effectiveHasKey = Boolean(
+      newBrandKey || currentConfig.hasBrandKey || (process.env.PAYMENT_GATEWAY_API_KEY || '').trim()
+    );
+
+    if (enabledStr === '1' && !effectiveUrl) {
+      res.status(400).json({ error: 'App Base URL is required to enable TakaPulse.' });
+      return;
+    }
+    if (enabledStr === '1' && !effectiveHasKey) {
+      res.status(400).json({ error: 'Brand Key is required to enable TakaPulse.' });
+      return;
+    }
+
+    settings.takapulseEnabled = enabledStr;
+    settings.takapulseBaseUrl = urlCheck.url;
+    if (newBrandKey.length > 0) {
+      settings.takapulseBrandKeyEnc = await encryptSecret(newBrandKey);
+    }
+
+    const updatedConfig = await getEffectiveTakaPulseConfig();
+    res.json({
+      ok: true,
+      takapulse_enabled: updatedConfig.takapulseEnabled,
+      takapulse_base_url: updatedConfig.savedUrl,
+      has_brand_key: updatedConfig.hasBrandKey,
+      env_fallback_active: Boolean(
+        !updatedConfig.savedUrl &&
+          !updatedConfig.hasBrandKey &&
+          updatedConfig.baseUrl &&
+          updatedConfig.brandKey
+      ),
+      webhook_url: `${resolveRequestOrigin(req)}/api/webhooks/takapulse`,
+    });
   });
 
   app.get('/api/admin/settings', requireAdmin, async (req, res) => {
