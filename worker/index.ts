@@ -12,6 +12,7 @@ import {
   verifyPassword,
   verifySessionToken,
 } from './auth';
+import releasesFeed from '../src/data/releases.json';
 import { resolveMediaUrl } from './media';
 import type { HonoAppEnv } from './types';
 
@@ -230,6 +231,25 @@ app.use('/api/webhooks/*', noStore);
 app.use('/api/stock/*', noStore);
 app.use('/api/warranties/*', noStore);
 app.use('/api/admin/*', noStore);
+
+// Public ZxStudio-compatible Release Notes Feed
+app.options('/api/releases', (c: Context<HonoAppEnv>) => {
+  return c.body(null, 204, {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Cache-Control': 'public, max-age=300',
+  });
+});
+
+app.get('/api/releases', (c: Context<HonoAppEnv>) => {
+  return c.json(releasesFeed, 200, {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Cache-Control': 'public, max-age=300',
+  });
+});
 
 // Public Catalog (zero runtime DDL — reads pre-migrated D1 tables)
 app.get('/api/catalog', async (c: Context<HonoAppEnv>) => {

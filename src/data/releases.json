@@ -1,0 +1,21 @@
+{
+  "project": "PassDesk",
+  "latest_version": "v1.0.0",
+  "updated_at": "2026-12-28",
+  "releases": [
+    {
+      "version": "v1.0.0",
+      "date": "2026-12-28",
+      "title": "Dark Obsidian Launch & Instant Delivery Engine",
+      "badge": "LATEST",
+      "highlights": [
+        "Launched the Dark Obsidian storefront with smooth scroll-reveal motion and responsive mobile navigation across AI, OTT, SaaS, and license plans.",
+        "Added automated credential and license key delivery alongside managed invite-slot ordering, live stock counters, and one-click restock alerts.",
+        "Enabled seamless BDT checkout supporting bKash, Nagad, Rocket, automated TakaPulse payment verification, wallet balance, and promo coupons.",
+        "Added full English and বাংলা language switching, bundle savings, saved wishlist plans, and guest order tracking with warranty replacements.",
+        "Built a white-label admin workspace with custom logo and favicon uploads, auto-detected site URLs, Google Sign-In controls, and Cloud Database Fast Sync.",
+        "Backed by a 24/7 Live Engine and Smart Traffic Shield so customer orders, credentials, and updates stay fast and protected."
+      ]
+    }
+  ]
+}

@@ -1404,6 +1404,30 @@ async function startServer() {
     };
   };
 
+  // Public ZxStudio-compatible Release Notes Feed
+  app.options('/api/releases', (_req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.status(204).end();
+  });
+
+  app.get('/api/releases', (_req, res) => {
+    try {
+      const releasesPath = path.resolve(process.cwd(), 'src/data/releases.json');
+      const raw = fs.readFileSync(releasesPath, 'utf8');
+      const payload = JSON.parse(raw);
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.json(payload);
+    } catch {
+      res.status(500).json({ error: 'Unable to load release notes feed.' });
+    }
+  });
+
   // Public Catalog
   app.get('/api/catalog', async (req, res) => {
     const activeProducts = products

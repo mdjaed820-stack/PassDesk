@@ -10,6 +10,7 @@ import { AdminPage } from './pages/AdminPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { PayPage } from './pages/PayPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ReleasesPage } from './pages/ReleasesPage';
 import { StorefrontPage } from './pages/StorefrontPage';
 import { TermsPage } from './pages/TermsPage';
 
@@ -35,6 +36,8 @@ function AppRoutes() {
       return <AccountPage />;
     case 'terms':
       return <TermsPage />;
+    case 'releases':
+      return <ReleasesPage version={route.version} />;
     case 'admin':
       return <AdminPage />;
   }

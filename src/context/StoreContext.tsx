@@ -28,6 +28,10 @@ function parsePathToRoute(pathname: string, search: string): AppRoute {
   if (clean === '/orders') return { page: 'orders' };
   if (clean === '/account') return { page: 'account' };
   if (clean === '/terms') return { page: 'terms' };
+  if (clean === '/v') return { page: 'releases' };
+  if (clean.startsWith('/v/')) {
+    return { page: 'releases', version: decodeURIComponent(clean.slice('/v/'.length)) };
+  }
   if (clean === '/admin') return { page: 'admin' };
   return { page: 'home' };
 }
@@ -52,6 +56,8 @@ function routeToUrl(route: AppRoute): string {
       return '/account';
     case 'terms':
       return '/terms';
+    case 'releases':
+      return route.version ? `/v/${encodeURIComponent(route.version)}` : '/v';
     case 'admin':
       return '/admin';
   }

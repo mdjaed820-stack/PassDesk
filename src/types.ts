@@ -244,4 +244,5 @@ export type AppRoute =
   | { page: 'orders' }
   | { page: 'account' }
   | { page: 'terms' }
+  | { page: 'releases'; version?: string }
   | { page: 'admin' };

@@ -230,6 +230,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             >
               {locale === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}
             </button>
+            <button
+              type="button"
+              onClick={() => navigate({ page: 'releases' })}
+              className="hover:text-white cursor-pointer whitespace-nowrap transition-colors"
+            >
+              {locale === 'bn' ? 'রিলিজ নোট' : 'Changelog'}
+            </button>
             <span className="tabular-nums text-zinc-400">{settings.supportEmail}</span>
           </div>
         </div>
